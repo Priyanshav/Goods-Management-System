@@ -15,4 +15,4 @@ COPY --from=build /workspace/target/goods-management-system-*.jar /app/app.jar
 USER appuser
 ENV PORT=8080
 EXPOSE 8080
-ENTRYPOINT ["sh", "-c", "java -XX:MaxRAMPercentage=75.0 -Dserver.port=${PORT} -jar /app/app.jar"]
+ENTRYPOINT ["sh", "-c", "java -Xss512k -XX:MaxRAMPercentage=60.0 -XX:+UseSerialGC -Dserver.port=${PORT} -jar /app/app.jar"]
