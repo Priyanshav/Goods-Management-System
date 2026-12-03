@@ -10,7 +10,7 @@
             <div class="page-header">
                 <div>
                     <h1 class="page-title">Create Order</h1>
-                    <p class="page-subtitle">Select a customer, add products to the cart, and generate a PDF bill</p>
+                    <p class="page-subtitle">Select a customer, browse products by category, and generate a PDF bill</p>
                 </div>
                 <a class="btn btn-secondary" th:href="@{/orders}">View Order History</a>
             </div>
@@ -57,6 +57,17 @@
                             <h2 class="card-title">2. Add Products</h2>
                             <input id="orderProdSearch" type="search" class="search-input" placeholder="Search products...">
                         </div>
+
+                        <div class="filter-pills" id="categoryFilterPills">
+                            <button type="button" class="filter-pill active" data-category="all">All Categories</button>
+                            <button type="button" class="filter-pill"
+                                    th:each="cat : ${categories}"
+                                    th:data-category="${cat.id}">
+                                <img th:if="${cat.displayImageUrl != null}" th:src="${cat.displayImageUrl}" th:alt="${cat.name}">
+                                <span th:text="${cat.name}">Category</span>
+                            </button>
+                        </div>
+
                         <div class="table-wrap">
                             <table>
                                 <thead>
@@ -69,10 +80,18 @@
                                 </tr>
                                 </thead>
                                 <tbody id="orderProdBody">
-                                <tr th:each="p : ${products}">
+                                <tr th:each="p : ${products}" th:data-category-id="${p.category.id}">
                                     <td>
-                                        <div style="font-weight:600;" th:text="${p.name}">Product</div>
-                                        <div class="muted" th:text="${p.description}">Desc</div>
+                                        <div class="item-cell">
+                                            <img th:if="${p.displayImageUrl != null}" class="thumb"
+                                                 th:src="${p.displayImageUrl}" th:alt="${p.name}">
+                                            <span th:if="${p.displayImageUrl == null}" class="thumb-placeholder"
+                                                  th:text="${#strings.substring(p.name, 0, 1).toUpperCase()}">P</span>
+                                            <div>
+                                                <div style="font-weight:600;" th:text="${p.name}">Product</div>
+                                                <div class="muted" th:text="${p.description}">Desc</div>
+                                            </div>
+                                        </div>
                                     </td>
                                     <td><span class="badge badge-indigo" th:text="${p.category.name}">Cat</span></td>
                                     <td class="num" th:text="${p.price}">100</td>
@@ -160,7 +179,29 @@
 <script>
     (function () {
         bindTableSearch("orderCustSearch", "orderCustBody");
-        bindTableSearch("orderProdSearch", "orderProdBody");
+
+        let activeCategory = "all";
+        const prodSearch = document.getElementById("orderProdSearch");
+        const prodRows = document.querySelectorAll("#orderProdBody tr");
+
+        function filterProducts() {
+            const q = prodSearch.value.trim().toLowerCase();
+            prodRows.forEach(row => {
+                const matchesCat = activeCategory === "all" || row.dataset.categoryId === activeCategory;
+                const matchesText = row.textContent.toLowerCase().includes(q);
+                row.style.display = (matchesCat && matchesText) ? "" : "none";
+            });
+        }
+
+        prodSearch.addEventListener("input", filterProducts);
+        document.querySelectorAll("#categoryFilterPills .filter-pill").forEach(pill => {
+            pill.addEventListener("click", () => {
+                document.querySelectorAll("#categoryFilterPills .filter-pill").forEach(p => p.classList.remove("active"));
+                pill.classList.add("active");
+                activeCategory = pill.dataset.category;
+                filterProducts();
+            });
+        });
 
         const cart = [];
         const custIdInput = document.getElementById("customerIdInput");

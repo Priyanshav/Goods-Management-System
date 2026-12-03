@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <radialGradient id="bgM" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </radialGradient>
+    <linearGradient id="mouseBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="24" fill="url(#bgM)"/>
+  <ellipse cx="120" cy="192" rx="52" ry="11" fill="#0f172a" opacity="0.18"/>
+  <rect x="74" y="42" width="92" height="146" rx="46" fill="url(#mouseBody)"/>
+  <line x1="75" y1="102" x2="165" y2="102" stroke="#1e293b" stroke-width="3"/>
+  <line x1="120" y1="42" x2="120" y2="102" stroke="#1e293b" stroke-width="3"/>
+  <rect x="114" y="60" width="12" height="28" rx="6" fill="#6366f1"/>
+  <circle cx="120" cy="154" r="4" fill="#38bdf8" opacity="0.8"/>
+</svg>

@@ -10,7 +10,7 @@
             <div class="page-header">
                 <div>
                     <h1 class="page-title">Categories</h1>
-                    <p class="page-subtitle">Organize your product catalog by category</p>
+                    <p class="page-subtitle">Organize your product catalog with category photos</p>
                 </div>
             </div>
 
@@ -28,7 +28,7 @@
                             <thead>
                             <tr>
                                 <th>ID</th>
-                                <th>Category Name</th>
+                                <th>Category</th>
                                 <th>Actions</th>
                             </tr>
                             </thead>
@@ -38,7 +38,15 @@
                             </tr>
                             <tr th:each="c : ${categories}" th:classappend="${isEdit && formCategory.id == c.id} ? 'selected-row'">
                                 <td class="num" th:text="${c.id}">1</td>
-                                <td style="font-weight:600;" th:text="${c.name}">Electronics</td>
+                                <td>
+                                    <div class="item-cell">
+                                        <img th:if="${c.displayImageUrl != null}" class="thumb"
+                                             th:src="${c.displayImageUrl}" th:alt="${c.name}">
+                                        <span th:if="${c.displayImageUrl == null}" class="thumb-placeholder"
+                                              th:text="${#strings.substring(c.name, 0, 1).toUpperCase()}">C</span>
+                                        <span style="font-weight:600;" th:text="${c.name}">Electronics</span>
+                                    </div>
+                                </td>
                                 <td>
                                     <div class="btn-group">
                                         <a class="btn btn-secondary btn-sm" th:href="@{/categories(editId=${c.id})}">Edit</a>
@@ -59,13 +67,25 @@
                         <h2 class="card-title" th:text="${isEdit} ? 'Update Category' : 'Add Category'">Add Category</h2>
                         <span th:if="${isEdit}" class="badge badge-indigo">Editing #<span th:text="${formCategory.id}">1</span></span>
                     </div>
-                    <form th:action="@{/categories}" method="post">
+                    <form th:action="@{/categories}" method="post" enctype="multipart/form-data">
                         <input type="hidden" name="id" th:value="${formCategory.id}">
+                        <img th:if="${isEdit && formCategory.displayImageUrl != null}"
+                             class="thumb-preview" th:src="${formCategory.displayImageUrl}" th:alt="${formCategory.name}">
                         <div class="form-group">
                             <label for="name">Category Name</label>
                             <input id="name" name="name" type="text" class="form-control"
                                    placeholder="e.g. Electronics, Office Supplies"
                                    th:value="${formCategory.name}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="imageFile">Upload Photo (PNG, JPG, WebP, SVG &le; 2 MB)</label>
+                            <input id="imageFile" name="imageFile" type="file" accept="image/*" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="imageUrl">Or Image URL</label>
+                            <input id="imageUrl" name="imageUrl" type="text" class="form-control"
+                                   placeholder="https://... or /images/catalog/..."
+                                   th:value="${formCategory.imageUrl}">
                         </div>
                         <div class="btn-group">
                             <button type="submit" class="btn btn-primary" th:text="${isEdit} ? 'Update Category' : 'Save Category'">Save Category</button>

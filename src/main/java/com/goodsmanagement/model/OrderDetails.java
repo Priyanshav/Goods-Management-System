@@ -39,7 +39,7 @@ public class OrderDetails {
     @Column(name = "total_paid", nullable = false)
     private Integer totalPaid;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<OrderItem> items = new ArrayList<>();
 
     public Long getId() {

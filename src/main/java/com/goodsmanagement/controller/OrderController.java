@@ -1,6 +1,7 @@
 package com.goodsmanagement.controller;
 
 import com.goodsmanagement.model.OrderDetails;
+import com.goodsmanagement.repository.CategoryRepository;
 import com.goodsmanagement.repository.CustomerRepository;
 import com.goodsmanagement.repository.OrderDetailsRepository;
 import com.goodsmanagement.repository.ProductRepository;
@@ -30,6 +31,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/orders")
 public class OrderController {
 
+    private final CategoryRepository categoryRepository;
     private final CustomerRepository customerRepository;
     private final ProductRepository productRepository;
     private final OrderDetailsRepository orderDetailsRepository;
@@ -37,11 +39,13 @@ public class OrderController {
     private final PdfBillService pdfBillService;
 
     public OrderController(
+            CategoryRepository categoryRepository,
             CustomerRepository customerRepository,
             ProductRepository productRepository,
             OrderDetailsRepository orderDetailsRepository,
             OrderService orderService,
             PdfBillService pdfBillService) {
+        this.categoryRepository = categoryRepository;
         this.customerRepository = customerRepository;
         this.productRepository = productRepository;
         this.orderDetailsRepository = orderDetailsRepository;
@@ -51,6 +55,7 @@ public class OrderController {
 
     @GetMapping("/new")
     public String newOrderForm(Model model) {
+        model.addAttribute("categories", categoryRepository.findAllByOrderByIdAsc());
         model.addAttribute("customers", customerRepository.findAllByOrderByIdAsc());
         model.addAttribute("products", productRepository.findAllByOrderByIdAsc());
         return "order-new";

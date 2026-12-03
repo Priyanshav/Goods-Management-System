@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <radialGradient id="bgO" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </radialGradient>
+    <linearGradient id="bookO" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="24" fill="url(#bgO)"/>
+  <ellipse cx="120" cy="192" rx="70" ry="11" fill="#0f172a" opacity="0.12"/>
+  <!-- Notebook -->
+  <rect x="52" y="48" width="106" height="136" rx="10" fill="url(#bookO)"/>
+  <rect x="64" y="48" width="12" height="136" fill="#b45309"/>
+  <rect x="88" y="76" width="54" height="26" rx="4" fill="#fff" opacity="0.92"/>
+  <line x1="94" y1="86" x2="136" y2="86" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+  <line x1="94" y1="94" x2="124" y2="94" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+  <!-- Pen -->
+  <g transform="rotate(14 180 120)">
+    <rect x="172" y="56" width="16" height="114" rx="6" fill="#1e293b"/>
+    <polygon points="172,170 188,170 180,188" fill="#cbd5e1"/>
+    <rect x="172" y="70" width="16" height="8" fill="#fbbf24"/>
+  </g>
+</svg>

@@ -2,10 +2,13 @@ package com.goodsmanagement;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -26,6 +29,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -145,5 +149,55 @@ class GoodsManagementApplicationTests {
                 .hasMessageContaining("out of stock");
 
         assertThat(productRepository.findById(productId).orElseThrow().getQuantity()).isEqualTo(2);
+    }
+
+    @Test
+    void categoryAndProductPhotoUploadsArePersistedAndServed() throws Exception {
+        byte[] samplePng = new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47};
+        MockMultipartFile catPhoto = new MockMultipartFile("imageFile", "cat.png", "image/png", samplePng);
+        mockMvc.perform(multipart("/categories")
+                        .file(catPhoto)
+                        .param("name", "Audio Gear")
+                        .with(csrf())
+                        .with(user("admin@goodsmanagement.com").roles("SUPERADMIN")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/categories"));
+
+        Category savedCat = categoryRepository.findAllByOrderByIdAsc().stream()
+                .filter(c -> c.getName().equals("Audio Gear"))
+                .findFirst()
+                .orElseThrow();
+        assertThat(savedCat.getDisplayImageUrl()).isEqualTo("/media/categories/" + savedCat.getId());
+
+        mockMvc.perform(get("/media/categories/" + savedCat.getId())
+                        .with(user("admin@goodsmanagement.com").roles("SUPERADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_PNG))
+                .andExpect(content().bytes(samplePng));
+
+        MockMultipartFile prodPhoto = new MockMultipartFile("imageFile", "mic.png", "image/png", samplePng);
+        mockMvc.perform(multipart("/products")
+                        .file(prodPhoto)
+                        .param("name", "Studio Mic")
+                        .param("quantity", "15")
+                        .param("price", "2999")
+                        .param("description", "Condenser USB microphone")
+                        .param("categoryId", String.valueOf(savedCat.getId()))
+                        .with(csrf())
+                        .with(user("admin@goodsmanagement.com").roles("SUPERADMIN")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/products"));
+
+        Product savedProd = productRepository.findAllByOrderByIdAsc().stream()
+                .filter(p -> p.getName().equals("Studio Mic"))
+                .findFirst()
+                .orElseThrow();
+        assertThat(savedProd.getDisplayImageUrl()).isEqualTo("/media/products/" + savedProd.getId());
+
+        mockMvc.perform(get("/media/products/" + savedProd.getId())
+                        .with(user("admin@goodsmanagement.com").roles("SUPERADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_PNG))
+                .andExpect(content().bytes(samplePng));
     }
 }

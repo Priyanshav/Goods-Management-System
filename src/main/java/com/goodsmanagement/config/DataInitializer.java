@@ -8,6 +8,7 @@ import com.goodsmanagement.repository.AppUserRepository;
 import com.goodsmanagement.repository.CategoryRepository;
 import com.goodsmanagement.repository.CustomerRepository;
 import com.goodsmanagement.repository.ProductRepository;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,6 +19,15 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class DataInitializer implements CommandLineRunner {
+
+    private static final Map<String, String> STARTER_CATEGORY_IMAGES = Map.of(
+            "Electronics", "/images/catalog/electronics.jpg",
+            "Office Supplies", "/images/catalog/office-supplies.svg");
+
+    private static final Map<String, String> STARTER_PRODUCT_IMAGES = Map.of(
+            "Aluminum Laptop Stand", "/images/catalog/laptop-stand.svg",
+            "Wireless Optical Mouse", "/images/catalog/wireless-mouse.svg",
+            "Hardcover Ledger Book", "/images/catalog/ledger-book.jpg");
 
     private final AppUserRepository appUserRepository;
     private final CategoryRepository categoryRepository;
@@ -74,10 +84,12 @@ public class DataInitializer implements CommandLineRunner {
         if (seedSampleData && categoryRepository.count() == 0 && productRepository.count() == 0 && customerRepository.count() == 0) {
             Category electronics = new Category();
             electronics.setName("Electronics");
+            electronics.setImageUrl(STARTER_CATEGORY_IMAGES.get("Electronics"));
             electronics = categoryRepository.save(electronics);
 
             Category stationery = new Category();
             stationery.setName("Office Supplies");
+            stationery.setImageUrl(STARTER_CATEGORY_IMAGES.get("Office Supplies"));
             stationery = categoryRepository.save(stationery);
 
             Product laptopStand = new Product();
@@ -86,6 +98,7 @@ public class DataInitializer implements CommandLineRunner {
             laptopStand.setPrice(1499);
             laptopStand.setDescription("Ergonomic adjustable laptop stand");
             laptopStand.setCategory(electronics);
+            laptopStand.setImageUrl(STARTER_PRODUCT_IMAGES.get("Aluminum Laptop Stand"));
             productRepository.save(laptopStand);
 
             Product wirelessMouse = new Product();
@@ -94,6 +107,7 @@ public class DataInitializer implements CommandLineRunner {
             wirelessMouse.setPrice(799);
             wirelessMouse.setDescription("2.4GHz silent wireless mouse");
             wirelessMouse.setCategory(electronics);
+            wirelessMouse.setImageUrl(STARTER_PRODUCT_IMAGES.get("Wireless Optical Mouse"));
             productRepository.save(wirelessMouse);
 
             Product notebook = new Product();
@@ -102,6 +116,7 @@ public class DataInitializer implements CommandLineRunner {
             notebook.setPrice(250);
             notebook.setDescription("200-page A4 inventory register");
             notebook.setCategory(stationery);
+            notebook.setImageUrl(STARTER_PRODUCT_IMAGES.get("Hardcover Ledger Book"));
             productRepository.save(notebook);
 
             Customer sampleCustomer = new Customer();
@@ -109,6 +124,23 @@ public class DataInitializer implements CommandLineRunner {
             sampleCustomer.setMobileNumber("9876543210");
             sampleCustomer.setEmail("customer@example.com");
             customerRepository.save(sampleCustomer);
+        } else if (seedSampleData) {
+            backfillStarterImages();
         }
+    }
+
+    private void backfillStarterImages() {
+        categoryRepository.findAllByOrderByIdAsc().forEach(cat -> {
+            if (cat.getDisplayImageUrl() == null && STARTER_CATEGORY_IMAGES.containsKey(cat.getName())) {
+                cat.setImageUrl(STARTER_CATEGORY_IMAGES.get(cat.getName()));
+                categoryRepository.save(cat);
+            }
+        });
+        productRepository.findAllByOrderByIdAsc().forEach(prod -> {
+            if (prod.getDisplayImageUrl() == null && STARTER_PRODUCT_IMAGES.containsKey(prod.getName())) {
+                prod.setImageUrl(STARTER_PRODUCT_IMAGES.get(prod.getName()));
+                productRepository.save(prod);
+            }
+        });
     }
 }

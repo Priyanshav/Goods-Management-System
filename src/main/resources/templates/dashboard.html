@@ -124,7 +124,15 @@
                                 <td colspan="4" class="empty-state">No products added yet.</td>
                             </tr>
                             <tr th:each="p : ${inventorySnapshot}">
-                                <td th:text="${p.name}">Product</td>
+                                <td>
+                                    <div class="item-cell">
+                                        <img th:if="${p.displayImageUrl != null}" class="thumb"
+                                             th:src="${p.displayImageUrl}" th:alt="${p.name}">
+                                        <span th:if="${p.displayImageUrl == null}" class="thumb-placeholder"
+                                              th:text="${#strings.substring(p.name, 0, 1).toUpperCase()}">P</span>
+                                        <span style="font-weight:600;" th:text="${p.name}">Product</span>
+                                    </div>
+                                </td>
                                 <td><span class="badge badge-indigo" th:text="${p.category.name}">Cat</span></td>
                                 <td class="num" th:text="${p.price}">100</td>
                                 <td>
