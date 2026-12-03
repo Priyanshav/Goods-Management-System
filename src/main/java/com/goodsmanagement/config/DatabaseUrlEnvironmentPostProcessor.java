@@ -36,7 +36,8 @@ public class DatabaseUrlEnvironmentPostProcessor implements EnvironmentPostProce
             String port = firstNonEmpty(environment.getProperty("MYSQLPORT"), "3306");
             String db = firstNonEmpty(environment.getProperty("MYSQLDATABASE"), "goods");
             props.put("spring.datasource.url",
-                    "jdbc:mysql://" + host + ":" + port + "/" + db + "?useSSL=false&allowPublicKeyRetrieval=true");
+                    "jdbc:mysql://" + host + ":" + port + "/" + db
+                            + "?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true");
             props.put("spring.datasource.username", environment.getProperty("MYSQLUSER", "root"));
             props.put("spring.datasource.password", environment.getProperty("MYSQLPASSWORD", ""));
             props.put("spring.datasource.driver-class-name", "com.mysql.cj.jdbc.Driver");
@@ -74,7 +75,9 @@ public class DatabaseUrlEnvironmentPostProcessor implements EnvironmentPostProce
             props.put("spring.datasource.driver-class-name", "org.postgresql.Driver");
         } else if (scheme.equals("mysql")) {
             int resolvedPort = port > 0 ? port : 3306;
-            String mysqlQuery = StringUtils.hasText(query) ? query : "?useSSL=false&allowPublicKeyRetrieval=true";
+            String mysqlQuery = StringUtils.hasText(query)
+                    ? query
+                    : "?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true";
             props.put("spring.datasource.url", "jdbc:mysql://" + host + ":" + resolvedPort + path + mysqlQuery);
             props.put("spring.datasource.driver-class-name", "com.mysql.cj.jdbc.Driver");
         } else {
