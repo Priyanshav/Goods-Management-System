@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Customers - Goods Management System</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('customers')}"></div>
+
+<main class="container">
+    <div class="page-header">
+        <h1>Manage Customers</h1>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h2>Customer List</h2>
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Mobile Number</th>
+                    <th>Email</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(customers)}">
+                    <td colspan="5" class="muted">No customers added yet.</td>
+                </tr>
+                <tr th:each="cust : ${customers}">
+                    <td th:text="${cust.id}">1</td>
+                    <td th:text="${cust.name}">Customer</td>
+                    <td th:text="${cust.mobileNumber}">9999999999</td>
+                    <td th:text="${cust.email}">c@example.com</td>
+                    <td>
+                        <a class="btn btn-secondary btn-sm" th:href="@{/customers(editId=${cust.id})}">Edit</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2 th:text="${isEdit} ? 'Update Customer' : 'Add Customer'">Add Customer</h2>
+            <form th:action="@{/customers}" method="post">
+                <input type="hidden" name="id" th:value="${formCustomer.id}">
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input id="name" name="name" type="text" class="form-control" th:value="${formCustomer.name}" required>
+                </div>
+                <div class="form-group">
+                    <label for="mobileNumber">Mobile Number</label>
+                    <input id="mobileNumber" name="mobileNumber" type="text" class="form-control" th:value="${formCustomer.mobileNumber}" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" class="form-control" th:value="${formCustomer.email}" required>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary" th:text="${isEdit} ? 'Update' : 'Save'">Save</button>
+                    <a class="btn btn-secondary" th:href="@{/customers}">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Order - Goods Management System</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('order-new')}"></div>
+
+<main class="container">
+    <div class="page-header">
+        <h1>Manage Orders</h1>
+        <a class="btn btn-secondary" th:href="@{/orders}">View Order History</a>
+    </div>
+
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="grid-2" style="margin-bottom: 1.25rem;">
+        <div class="card">
+            <h2>1. Select Customer</h2>
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Mobile</th>
+                    <th>Email</th>
+                    <th>Select</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${customers}">
+                    <td th:text="${c.id}">1</td>
+                    <td th:text="${c.name}">Customer</td>
+                    <td th:text="${c.mobileNumber}">123</td>
+                    <td th:text="${c.email}">email</td>
+                    <td>
+                        <button type="button" class="btn btn-secondary btn-sm select-customer-btn"
+                                th:data-id="${c.id}"
+                                th:data-name="${c.name}"
+                                th:data-mobile="${c.mobileNumber}"
+                                th:data-email="${c.email}">Select</button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2>Selected Customer</h2>
+            <div class="form-group">
+                <label>Name</label>
+                <input id="custName" type="text" class="form-control" readonly placeholder="Click Select on a customer">
+            </div>
+            <div class="form-group">
+                <label>Mobile Number</label>
+                <input id="custMobile" type="text" class="form-control" readonly>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input id="custEmail" type="text" class="form-control" readonly>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h2>2. Select Products</h2>
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Category</th>
+                    <th>Add</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${products}">
+                    <td th:text="${p.id}">1</td>
+                    <td th:text="${p.name}">Product</td>
+                    <td th:text="${p.price}">100</td>
+                    <td th:text="${p.quantity}">10</td>
+                    <td th:text="${p.category.name}">Cat</td>
+                    <td>
+                        <button type="button" class="btn btn-secondary btn-sm select-product-btn"
+                                th:disabled="${p.quantity <= 0}"
+                                th:data-id="${p.id}"
+                                th:data-name="${p.name}"
+                                th:data-price="${p.price}"
+                                th:data-stock="${p.quantity}"
+                                th:data-description="${p.description}">Choose</button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+                <h3>Add Selected Product to Cart</h3>
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input id="prodName" type="text" class="form-control" readonly placeholder="Choose a product from the list">
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+                    <div class="form-group">
+                        <label>Unit Price</label>
+                        <input id="prodPrice" type="text" class="form-control" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Available Stock</label>
+                        <input id="prodStock" type="text" class="form-control" readonly>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Order Quantity</label>
+                    <input id="prodQty" type="number" min="1" class="form-control" placeholder="Enter quantity">
+                </div>
+                <button type="button" id="addToCartBtn" class="btn btn-accent">Add To Cart</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>3. Cart &amp; Checkout</h2>
+            <form id="orderForm" th:action="@{/orders/new}" method="post">
+                <input type="hidden" id="customerIdInput" name="customerId">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Qty</th>
+                        <th>Price</th>
+                        <th>Sub Total</th>
+                        <th>Remove</th>
+                    </tr>
+                    </thead>
+                    <tbody id="cartBody">
+                    <tr id="emptyCartRow">
+                        <td colspan="5" class="muted">Cart is empty.</td>
+                    </tr>
+                    </tbody>
+                </table>
+
+                <div style="margin-top: 1rem; font-size: 1.2rem; font-weight: 700;">
+                    Total Amount: <span id="totalPriceLabel">0</span>
+                </div>
+
+                <div id="hiddenCartInputs"></div>
+
+                <div class="btn-group" style="margin-top: 1rem;">
+                    <button type="submit" class="btn btn-primary">Save Order &amp; Generate Bill</button>
+                    <a class="btn btn-secondary" th:href="@{/orders/new}">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<script>
+    (function () {
+        let selectedProduct = null;
+        const cart = [];
+
+        const custIdInput = document.getElementById("customerIdInput");
+        const custName = document.getElementById("custName");
+        const custMobile = document.getElementById("custMobile");
+        const custEmail = document.getElementById("custEmail");
+
+        document.querySelectorAll(".select-customer-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                custIdInput.value = btn.dataset.id;
+                custName.value = btn.dataset.name;
+                custMobile.value = btn.dataset.mobile;
+                custEmail.value = btn.dataset.email;
+            });
+        });
+
+        const prodName = document.getElementById("prodName");
+        const prodPrice = document.getElementById("prodPrice");
+        const prodStock = document.getElementById("prodStock");
+        const prodQty = document.getElementById("prodQty");
+
+        document.querySelectorAll(".select-product-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                selectedProduct = {
+                    id: btn.dataset.id,
+                    name: btn.dataset.name,
+                    price: parseInt(btn.dataset.price, 10),
+                    stock: parseInt(btn.dataset.stock, 10),
+                    description: btn.dataset.description
+                };
+                prodName.value = selectedProduct.name;
+                prodPrice.value = selectedProduct.price;
+                prodStock.value = selectedProduct.stock;
+                prodQty.value = 1;
+                prodQty.max = selectedProduct.stock;
+            });
+        });
+
+        function renderCart() {
+            const tbody = document.getElementById("cartBody");
+            const hiddenInputs = document.getElementById("hiddenCartInputs");
+            const totalLabel = document.getElementById("totalPriceLabel");
+
+            tbody.innerHTML = "";
+            hiddenInputs.innerHTML = "";
+
+            if (cart.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="muted">Cart is empty.</td></tr>';
+                totalLabel.textContent = "0";
+                return;
+            }
+
+            let total = 0;
+            cart.forEach((item, index) => {
+                const subTotal = item.price * item.quantity;
+                total += subTotal;
+
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td></td>
+                    <td>${item.quantity}</td>
+                    <td>${item.price}</td>
+                    <td>${subTotal}</td>
+                    <td><button type="button" class="btn btn-danger btn-sm">Remove</button></td>
+                `;
+                tr.children[0].textContent = item.name;
+                tr.querySelector("button").addEventListener("click", () => {
+                    cart.splice(index, 1);
+                    renderCart();
+                });
+                tbody.appendChild(tr);
+
+                const idInput = document.createElement("input");
+                idInput.type = "hidden";
+                idInput.name = "productId";
+                idInput.value = item.id;
+                hiddenInputs.appendChild(idInput);
+
+                const qtyInput = document.createElement("input");
+                qtyInput.type = "hidden";
+                qtyInput.name = "quantity";
+                qtyInput.value = item.quantity;
+                hiddenInputs.appendChild(qtyInput);
+            });
+
+            totalLabel.textContent = String(total);
+        }
+
+        document.getElementById("addToCartBtn").addEventListener("click", () => {
+            if (!selectedProduct) {
+                alert("Please choose a product first.");
+                return;
+            }
+            const qty = parseInt(prodQty.value, 10);
+            if (!qty || qty <= 0) {
+                alert("Please enter a valid positive quantity.");
+                return;
+            }
+            if (qty > selectedProduct.stock) {
+                alert("Product is out of stock. Only " + selectedProduct.stock + " left.");
+                return;
+            }
+            if (cart.some(item => item.id === selectedProduct.id)) {
+                alert("Product already in cart.");
+                return;
+            }
+
+            cart.push({
+                id: selectedProduct.id,
+                name: selectedProduct.name,
+                price: selectedProduct.price,
+                quantity: qty
+            });
+
+            selectedProduct = null;
+            prodName.value = "";
+            prodPrice.value = "";
+            prodStock.value = "";
+            prodQty.value = "";
+            renderCart();
+        });
+
+        document.getElementById("orderForm").addEventListener("submit", (e) => {
+            if (!custIdInput.value) {
+                e.preventDefault();
+                alert("Please select a customer.");
+                return;
+            }
+            if (cart.length === 0) {
+                e.preventDefault();
+                alert("Please add at least one product to the cart.");
+            }
+        });
+    })();
+</script>
+</body>
+</html>

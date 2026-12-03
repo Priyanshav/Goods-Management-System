@@ -1,0 +1,36 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: goods
+      MYSQL_USER: goods_user
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-goods_pass}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-manager}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/goods?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: goods_user
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-goods_pass}
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
+      APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-admin@goodsmanagement.com}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-manager}
+
+volumes:
+  mysql_data:

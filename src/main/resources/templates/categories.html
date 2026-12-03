@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Categories - Goods Management System</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('categories')}"></div>
+
+<main class="container">
+    <div class="page-header">
+        <h1>Manage Categories</h1>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h2>Category List</h2>
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(categories)}">
+                    <td colspan="3" class="muted">No categories created yet.</td>
+                </tr>
+                <tr th:each="c : ${categories}">
+                    <td th:text="${c.id}">1</td>
+                    <td th:text="${c.name}">Electronics</td>
+                    <td>
+                        <div class="btn-group">
+                            <a class="btn btn-secondary btn-sm" th:href="@{/categories(editId=${c.id})}">Edit</a>
+                            <form th:action="@{/categories/{id}/delete(id=${c.id})}" method="post" style="margin:0;">
+                                <button type="submit" class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Delete this category?');">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2 th:text="${isEdit} ? 'Update Category' : 'Add Category'">Add Category</h2>
+            <form th:action="@{/categories}" method="post">
+                <input type="hidden" name="id" th:value="${formCategory.id}">
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input id="name" name="name" type="text" class="form-control" th:value="${formCategory.name}" required>
+                </div>
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary" th:text="${isEdit} ? 'Update' : 'Save'">Save</button>
+                    <a class="btn btn-secondary" th:href="@{/categories}">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>
