@@ -57,14 +57,13 @@ Customers can also self-register anytime at `/register`.
 
 ## Cloud Deployment
 
-### Option 1: Deploy to Render (Recommended — One-Click Blueprint)
+### Option 1: Deploy to Render (Free Tier — $0, One-Click Blueprint)
 1. Click the **Deploy to Render** button at the top of this README or open:  
    https://render.com/deploy?repo=https://github.com/Priyanshav/Goods-Management-System
 2. Sign in to Render and authorize access to `Priyanshav/Goods-Management-System` (`main` branch).
-3. Render automatically reads [`render.yaml`](render.yaml) to provision:
-   - A free managed PostgreSQL database (`goods-db`)
-   - A Docker web service (`goods-management-system`) with `DATABASE_URL` wired automatically and `/actuator/health` health checks enabled.
-4. Once live, open your web service's **Environment** tab in the Render dashboard to copy the auto-generated `APP_ADMIN_PASSWORD` and sign in as `admin@goodsmanagement.com`.
+3. Render automatically reads [`render.yaml`](render.yaml) to deploy the free Docker web service (`goods-management-system`, `plan: free`) with `/actuator/health` health checks and an embedded H2 database out of the box (avoiding Render's 1-free-database-per-workspace limit).
+4. *(Optional)* For persistent cloud database storage across free-tier sleep/redeploys, add a `DATABASE_URL` environment variable pointing to any PostgreSQL or MySQL database (e.g., Supabase, Neon, or an existing Render Postgres instance).
+5. Open your web service's **Environment** tab in the Render dashboard to copy the auto-generated `APP_ADMIN_PASSWORD` and sign in as `admin@goodsmanagement.com`.
 
 ### Option 2: Deploy to Railway
 1. In [Railway](https://railway.app), create **New Project -> Deploy from GitHub repo** and select `Priyanshav/Goods-Management-System` (`main` branch).
