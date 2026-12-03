@@ -1,60 +1,145 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Goods Management System</title>
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
 <body>
-<div th:replace="~{fragments/navbar :: navbar('dashboard')}"></div>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+    <div class="main-area">
+        <div th:replace="~{fragments/layout :: mobileTopbar}"></div>
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-subtitle" th:if="${currentUser != null}">
+                        Welcome back, <strong th:text="${currentUser.name}">User</strong>
+                        &middot; <span class="badge badge-indigo" th:text="${currentUser.userRole}">SuperAdmin</span>
+                    </p>
+                </div>
+                <div class="btn-group">
+                    <a class="btn btn-secondary" th:href="@{/products}">+ Add Product</a>
+                    <a class="btn btn-primary" th:href="@{/orders/new}">+ Create Order &amp; Bill</a>
+                </div>
+            </div>
 
-<main class="container">
-    <div class="page-header">
-        <div>
-            <h1>Dashboard</h1>
-            <p class="muted" th:if="${currentUser != null}">
-                Signed in as <strong th:text="${currentUser.name}">User</strong>
-                (<span th:text="${currentUser.userRole}">Role</span>)
-            </p>
-        </div>
-        <a class="btn btn-primary" th:href="@{/orders/new}">+ Place New Order</a>
-    </div>
+            <div class="grid-stats">
+                <a class="stat-card" th:href="@{/orders}">
+                    <div class="stat-info">
+                        <span class="stat-label">Total Revenue</span>
+                        <span class="stat-value" th:text="${totalRevenue}">0</span>
+                    </div>
+                    <span class="stat-icon icon-emerald">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    </span>
+                </a>
+                <a class="stat-card" th:href="@{/orders}">
+                    <div class="stat-info">
+                        <span class="stat-label">Orders Placed</span>
+                        <span class="stat-value" th:text="${orderCount}">0</span>
+                    </div>
+                    <span class="stat-icon icon-indigo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    </span>
+                </a>
+                <a class="stat-card" th:href="@{/products}">
+                    <div class="stat-info">
+                        <span class="stat-label">Products</span>
+                        <span class="stat-value" th:text="${productCount}">0</span>
+                    </div>
+                    <span class="stat-icon icon-amber">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+                    </span>
+                </a>
+                <a class="stat-card" th:href="@{/customers}">
+                    <div class="stat-info">
+                        <span class="stat-label">Customers</span>
+                        <span class="stat-value" th:text="${customerCount}">0</span>
+                    </div>
+                    <span class="stat-icon icon-sky">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </span>
+                </a>
+                <a class="stat-card" sec:authorize="hasRole('SUPERADMIN')" th:href="@{/users}">
+                    <div class="stat-info">
+                        <span class="stat-label">Admin Users</span>
+                        <span class="stat-value" th:text="${userCount}">0</span>
+                    </div>
+                    <span class="stat-icon icon-rose">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    </span>
+                </a>
+            </div>
 
-    <div class="grid-cards">
-        <a class="card stat-card" sec:authorize="hasRole('SUPERADMIN')" th:href="@{/users}">
-            <span class="stat-label"><img th:src="@{/images/Users.png}" alt=""> Admin Users</span>
-            <span class="stat-value" th:text="${userCount}">0</span>
-        </a>
-        <a class="card stat-card" th:href="@{/categories}">
-            <span class="stat-label"><img th:src="@{/images/category.png}" alt=""> Categories</span>
-            <span class="stat-value" th:text="${categoryCount}">0</span>
-        </a>
-        <a class="card stat-card" th:href="@{/products}">
-            <span class="stat-label"><img th:src="@{/images/product.png}" alt=""> Products</span>
-            <span class="stat-value" th:text="${productCount}">0</span>
-        </a>
-        <a class="card stat-card" th:href="@{/customers}">
-            <span class="stat-label"><img th:src="@{/images/customers.png}" alt=""> Customers</span>
-            <span class="stat-value" th:text="${customerCount}">0</span>
-        </a>
-        <a class="card stat-card" th:href="@{/orders}">
-            <span class="stat-label"><img th:src="@{/images/View-orders.png}" alt=""> Orders Placed</span>
-            <span class="stat-value" th:text="${orderCount}">0</span>
-        </a>
-    </div>
+            <div class="grid-equal">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Recent Orders</h2>
+                        <a class="btn btn-secondary btn-sm" th:href="@{/orders}">All Orders</a>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Date</th>
+                                <th>Total</th>
+                                <th>Bill</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(recentOrders)}">
+                                <td colspan="5" class="empty-state">No orders placed yet. Create your first order to generate a PDF bill.</td>
+                            </tr>
+                            <tr th:each="o : ${recentOrders}">
+                                <td class="num" th:text="${o.orderId}">Bill-1</td>
+                                <td th:text="${o.customer.name}">Customer</td>
+                                <td th:text="${o.orderDate}">01-01-2026</td>
+                                <td class="num" th:text="${o.totalPaid}">1000</td>
+                                <td>
+                                    <a class="btn btn-secondary btn-sm" th:href="@{/orders/{id}/pdf(id=${o.orderId})}" target="_blank">PDF</a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
 
-    <div class="card">
-        <h2>Quick Actions</h2>
-        <div class="btn-group">
-            <a class="btn btn-accent" sec:authorize="hasRole('SUPERADMIN')" th:href="@{/users}">Manage Users</a>
-            <a class="btn btn-accent" th:href="@{/categories}">Manage Categories</a>
-            <a class="btn btn-accent" th:href="@{/products}">Manage Products</a>
-            <a class="btn btn-accent" th:href="@{/customers}">Manage Customers</a>
-            <a class="btn btn-primary" th:href="@{/orders/new}">Create Order &amp; Bill</a>
-            <a class="btn btn-secondary" th:href="@{/orders}">View Orders &amp; PDFs</a>
-        </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Inventory Snapshot</h2>
+                        <a class="btn btn-secondary btn-sm" th:href="@{/products}">Manage Stock</a>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(inventorySnapshot)}">
+                                <td colspan="4" class="empty-state">No products added yet.</td>
+                            </tr>
+                            <tr th:each="p : ${inventorySnapshot}">
+                                <td th:text="${p.name}">Product</td>
+                                <td><span class="badge badge-indigo" th:text="${p.category.name}">Cat</span></td>
+                                <td class="num" th:text="${p.price}">100</td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${p.quantity <= 0} ? 'badge-danger' : (${p.quantity <= 5} ? 'badge-warn' : 'badge-success')"
+                                          th:text="${p.quantity <= 0 ? 'Out of stock' : p.quantity + ' in stock'}">10</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
     </div>
-</main>
+</div>
 </body>
 </html>

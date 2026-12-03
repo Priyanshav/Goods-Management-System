@@ -1,91 +1,101 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>View Orders - Goods Management System</title>
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<head th:replace="~{fragments/layout :: head('View Orders')}"></head>
 <body>
-<div th:replace="~{fragments/navbar :: navbar('orders')}"></div>
-
-<main class="container">
-    <div class="page-header">
-        <h1>View Orders</h1>
-        <a class="btn btn-primary" th:href="@{/orders/new}">+ Create Order</a>
-    </div>
-
-    <div th:if="${success}" class="alert alert-success">
-        <span th:text="${success}">Order placed</span>
-        <a th:if="${createdOrderId != null}" class="btn btn-accent btn-sm"
-           th:href="@{/orders/{id}/pdf(id=${createdOrderId})}" target="_blank">Open Bill PDF</a>
-    </div>
-    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
-
-    <div class="grid-2">
-        <div class="card">
-            <h2>Filter by Customer</h2>
-            <div style="margin-bottom: 0.75rem;">
-                <a class="btn btn-sm"
-                   th:classappend="${selectedCustomerId == null} ? 'btn-primary' : 'btn-secondary'"
-                   th:href="@{/orders}">All Customers</a>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('orders')}"></aside>
+    <div class="main-area">
+        <div th:replace="~{fragments/layout :: mobileTopbar}"></div>
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Order History &amp; Bills</h1>
+                    <p class="page-subtitle">Filter orders by customer and download PDF invoices anytime</p>
+                </div>
+                <a class="btn btn-primary" th:href="@{/orders/new}">+ Create Order</a>
             </div>
-            <table>
-                <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Mobile</th>
-                    <th>Email</th>
-                    <th>Orders</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="c : ${customers}">
-                    <td th:text="${c.id}">1</td>
-                    <td th:text="${c.name}">Customer</td>
-                    <td th:text="${c.mobileNumber}">123</td>
-                    <td th:text="${c.email}">email</td>
-                    <td>
-                        <a class="btn btn-sm"
-                           th:classappend="${selectedCustomerId == c.id} ? 'btn-primary' : 'btn-secondary'"
-                           th:href="@{/orders(customerId=${c.id})}">View</a>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
 
-        <div class="card">
-            <h2>Order List</h2>
-            <table>
-                <thead>
-                <tr>
-                    <th>Order ID</th>
-                    <th>Customer</th>
-                    <th>Date</th>
-                    <th>Total Paid</th>
-                    <th>Bill</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:if="${#lists.isEmpty(orders)}">
-                    <td colspan="5" class="muted">No orders found.</td>
-                </tr>
-                <tr th:each="o : ${orders}">
-                    <td th:text="${o.orderId}">Bill-1</td>
-                    <td th:text="${o.customer.name}">Customer</td>
-                    <td th:text="${o.orderDate}">01-01-2026</td>
-                    <td th:text="${o.totalPaid}">1000</td>
-                    <td>
-                        <a class="btn btn-accent btn-sm"
-                           th:href="@{/orders/{id}/pdf(id=${o.orderId})}" target="_blank">PDF Bill</a>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
+            <div th:if="${success}" class="alert alert-success">
+                <span th:text="${success}">Order placed</span>
+                <a th:if="${createdOrderId != null}" class="btn btn-accent btn-sm"
+                   th:href="@{/orders/{id}/pdf(id=${createdOrderId})}" target="_blank">Open Bill PDF</a>
+            </div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Orders</h2>
+                        <input id="ordersSearch" type="search" class="search-input" placeholder="Search order ID or customer...">
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Date</th>
+                                <th>Total Paid</th>
+                                <th>Invoice</th>
+                            </tr>
+                            </thead>
+                            <tbody id="ordersTableBody">
+                            <tr data-empty="true" th:if="${#lists.isEmpty(orders)}">
+                                <td colspan="5" class="empty-state">No orders found.</td>
+                            </tr>
+                            <tr th:each="o : ${orders}">
+                                <td class="num" th:text="${o.orderId}">Bill-1</td>
+                                <td style="font-weight:600;" th:text="${o.customer.name}">Customer</td>
+                                <td th:text="${o.orderDate}">01-01-2026</td>
+                                <td class="num" th:text="${o.totalPaid}">1000</td>
+                                <td>
+                                    <a class="btn btn-accent btn-sm"
+                                       th:href="@{/orders/{id}/pdf(id=${o.orderId})}" target="_blank">PDF Bill</a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card sticky-panel">
+                    <div class="card-header">
+                        <h2 class="card-title">Filter by Customer</h2>
+                        <a class="btn btn-sm"
+                           th:classappend="${selectedCustomerId == null} ? 'btn-primary' : 'btn-secondary'"
+                           th:href="@{/orders}">Show All</a>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Mobile</th>
+                                <th>Filter</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="c : ${customers}" th:classappend="${selectedCustomerId == c.id} ? 'selected-row'">
+                                <td>
+                                    <div style="font-weight:600;" th:text="${c.name}">Customer</div>
+                                    <div class="muted" th:text="${c.email}">email</div>
+                                </td>
+                                <td th:text="${c.mobileNumber}">123</td>
+                                <td>
+                                    <a class="btn btn-sm"
+                                       th:classappend="${selectedCustomerId == c.id} ? 'btn-primary' : 'btn-secondary'"
+                                       th:href="@{/orders(customerId=${c.id})}">Orders</a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
     </div>
-</main>
+</div>
+<script th:replace="~{fragments/layout :: filterScript}"></script>
+<script>bindTableSearch("ordersSearch", "ordersTableBody");</script>
 </body>
 </html>

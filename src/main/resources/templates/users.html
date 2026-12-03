@@ -1,98 +1,112 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Users - Goods Management System</title>
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<head th:replace="~{fragments/layout :: head('Manage Users')}"></head>
 <body>
-<div th:replace="~{fragments/navbar :: navbar('users')}"></div>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('users')}"></aside>
+    <div class="main-area">
+        <div th:replace="~{fragments/layout :: mobileTopbar}"></div>
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Admin Users</h1>
+                    <p class="page-subtitle">Create and manage staff Admin accounts (SuperAdmin only)</p>
+                </div>
+            </div>
 
-<main class="container">
-    <div class="page-header">
-        <h1>Manage Users</h1>
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Staff Directory</h2>
+                        <input id="userSearch" type="search" class="search-input" placeholder="Search users...">
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Mobile</th>
+                                <th>Email</th>
+                                <th>Address</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                            </thead>
+                            <tbody id="userTableBody">
+                            <tr data-empty="true" th:if="${#lists.isEmpty(users)}">
+                                <td colspan="7" class="empty-state">No Admin users added yet.</td>
+                            </tr>
+                            <tr th:each="u : ${users}" th:classappend="${isEdit && formUser.id == u.id} ? 'selected-row'">
+                                <td class="num" th:text="${u.id}">1</td>
+                                <td style="font-weight:600;" th:text="${u.name}">Name</td>
+                                <td th:text="${u.mobileNumber}">123</td>
+                                <td th:text="${u.email}">email</td>
+                                <td th:text="${u.address}">addr</td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${u.status == 'Active'} ? 'badge-active' : 'badge-inactive'"
+                                          th:text="${u.status}">Active</span>
+                                </td>
+                                <td>
+                                    <a class="btn btn-secondary btn-sm" th:href="@{/users(editId=${u.id})}">Edit</a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card sticky-panel">
+                    <div class="card-header">
+                        <h2 class="card-title" th:text="${isEdit} ? 'Update User' : 'Add New User'">Add New User</h2>
+                        <span th:if="${isEdit}" class="badge badge-indigo">Editing #<span th:text="${formUser.id}">1</span></span>
+                    </div>
+                    <form th:action="@{/users}" method="post">
+                        <input type="hidden" name="id" th:value="${formUser.id}">
+                        <div class="form-group">
+                            <label for="name">Full Name</label>
+                            <input id="name" name="name" type="text" class="form-control" th:value="${formUser.name}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="mobileNumber">Mobile Number</label>
+                            <input id="mobileNumber" name="mobileNumber" type="text" class="form-control" th:value="${formUser.mobileNumber}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input id="email" name="email" type="email" class="form-control" th:value="${formUser.email}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="address">Address</label>
+                            <input id="address" name="address" type="text" class="form-control" th:value="${formUser.address}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password" th:text="${isEdit} ? 'New Password (optional)' : 'Password'">Password</label>
+                            <input id="password" name="password" type="password" class="form-control"
+                                   th:placeholder="${isEdit} ? 'Leave blank to keep current password' : 'Set login password'"
+                                   th:required="${!isEdit}">
+                        </div>
+                        <div class="form-group">
+                            <label for="status">Account Status</label>
+                            <select id="status" name="status" class="form-control">
+                                <option value="Active" th:selected="${formUser.status == 'Active'}">Active</option>
+                                <option value="Inactive" th:selected="${formUser.status == 'Inactive'}">Inactive</option>
+                            </select>
+                        </div>
+                        <div class="btn-group">
+                            <button type="submit" class="btn btn-primary" th:text="${isEdit} ? 'Update User' : 'Create User'">Create User</button>
+                            <a class="btn btn-secondary" th:href="@{/users}">Reset</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
     </div>
-
-    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
-    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
-
-    <div class="grid-2">
-        <div class="card">
-            <h2>Admin User List</h2>
-            <table>
-                <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Mobile</th>
-                    <th>Email</th>
-                    <th>Address</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:if="${#lists.isEmpty(users)}">
-                    <td colspan="7" class="muted">No Admin users added yet.</td>
-                </tr>
-                <tr th:each="u : ${users}">
-                    <td th:text="${u.id}">1</td>
-                    <td th:text="${u.name}">Name</td>
-                    <td th:text="${u.mobileNumber}">123</td>
-                    <td th:text="${u.email}">email</td>
-                    <td th:text="${u.address}">addr</td>
-                    <td>
-                        <span class="badge"
-                              th:classappend="${u.status == 'Active'} ? 'badge-active' : 'badge-inactive'"
-                              th:text="${u.status}">Active</span>
-                    </td>
-                    <td>
-                        <a class="btn btn-secondary btn-sm" th:href="@{/users(editId=${u.id})}">Edit</a>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="card">
-            <h2 th:text="${isEdit} ? 'Update User' : 'Add User'">Add User</h2>
-            <form th:action="@{/users}" method="post">
-                <input type="hidden" name="id" th:value="${formUser.id}">
-                <div class="form-group">
-                    <label for="name">Name</label>
-                    <input id="name" name="name" type="text" class="form-control" th:value="${formUser.name}" required>
-                </div>
-                <div class="form-group">
-                    <label for="mobileNumber">Mobile Number</label>
-                    <input id="mobileNumber" name="mobileNumber" type="text" class="form-control" th:value="${formUser.mobileNumber}" required>
-                </div>
-                <div class="form-group">
-                    <label for="email">Email</label>
-                    <input id="email" name="email" type="email" class="form-control" th:value="${formUser.email}" required>
-                </div>
-                <div class="form-group">
-                    <label for="address">Address</label>
-                    <input id="address" name="address" type="text" class="form-control" th:value="${formUser.address}" required>
-                </div>
-                <div class="form-group">
-                    <label for="password" th:text="${isEdit} ? 'New Password (leave blank to keep current)' : 'Password'">Password</label>
-                    <input id="password" name="password" type="password" class="form-control" th:required="${!isEdit}">
-                </div>
-                <div class="form-group">
-                    <label for="status">Status</label>
-                    <select id="status" name="status" class="form-control">
-                        <option value="Active" th:selected="${formUser.status == 'Active'}">Active</option>
-                        <option value="Inactive" th:selected="${formUser.status == 'Inactive'}">Inactive</option>
-                    </select>
-                </div>
-                <div class="btn-group">
-                    <button type="submit" class="btn btn-primary" th:text="${isEdit} ? 'Update' : 'Save'">Save</button>
-                    <a class="btn btn-secondary" th:href="@{/users}">Reset</a>
-                </div>
-            </form>
-        </div>
-    </div>
-</main>
+</div>
+<script th:replace="~{fragments/layout :: filterScript}"></script>
+<script>bindTableSearch("userSearch", "userTableBody");</script>
 </body>
 </html>

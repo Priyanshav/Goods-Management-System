@@ -1,105 +1,122 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Products - Goods Management System</title>
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<head th:replace="~{fragments/layout :: head('Manage Products')}"></head>
 <body>
-<div th:replace="~{fragments/navbar :: navbar('products')}"></div>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('products')}"></aside>
+    <div class="main-area">
+        <div th:replace="~{fragments/layout :: mobileTopbar}"></div>
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Products &amp; Stock</h1>
+                    <p class="page-subtitle">Add inventory items, adjust stock levels, and set unit pricing</p>
+                </div>
+            </div>
 
-<main class="container">
-    <div class="page-header">
-        <h1>Manage Products</h1>
-    </div>
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
 
-    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
-    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Product Catalog</h2>
+                        <input id="prodSearch" type="search" class="search-input" placeholder="Search products...">
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody id="prodTableBody">
+                            <tr data-empty="true" th:if="${#lists.isEmpty(products)}">
+                                <td colspan="6" class="empty-state">No products added yet.</td>
+                            </tr>
+                            <tr th:each="p : ${products}" th:classappend="${isEdit && formProduct.id == p.id} ? 'selected-row'">
+                                <td class="num" th:text="${p.id}">1</td>
+                                <td>
+                                    <div style="font-weight:600;" th:text="${p.name}">Item</div>
+                                    <div class="muted" th:text="${p.description}">Desc</div>
+                                </td>
+                                <td><span class="badge badge-indigo" th:text="${p.category.name}">Cat</span></td>
+                                <td class="num" th:text="${p.price}">100</td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${p.quantity <= 0} ? 'badge-danger' : (${p.quantity <= 5} ? 'badge-warn' : 'badge-success')"
+                                          th:text="${p.quantity}">10</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a class="btn btn-secondary btn-sm" th:href="@{/products(editId=${p.id})}">Edit</a>
+                                        <form th:action="@{/products/{id}/delete(id=${p.id})}" method="post" style="margin:0;">
+                                            <button type="submit" class="btn btn-danger btn-sm"
+                                                    onclick="return confirm('Delete this product?');">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
 
-    <div class="grid-2">
-        <div class="card">
-            <h2>Product List</h2>
-            <table>
-                <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Quantity</th>
-                    <th>Price</th>
-                    <th>Description</th>
-                    <th>Category</th>
-                    <th>Actions</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:if="${#lists.isEmpty(products)}">
-                    <td colspan="7" class="muted">No products added yet.</td>
-                </tr>
-                <tr th:each="p : ${products}">
-                    <td th:text="${p.id}">1</td>
-                    <td th:text="${p.name}">Item</td>
-                    <td th:text="${p.quantity}">10</td>
-                    <td th:text="${p.price}">100</td>
-                    <td th:text="${p.description}">Desc</td>
-                    <td th:text="${p.category.name}">Cat</td>
-                    <td>
-                        <div class="btn-group">
-                            <a class="btn btn-secondary btn-sm" th:href="@{/products(editId=${p.id})}">Edit</a>
-                            <form th:action="@{/products/{id}/delete(id=${p.id})}" method="post" style="margin:0;">
-                                <button type="submit" class="btn btn-danger btn-sm"
-                                        onclick="return confirm('Delete this product?');">Delete</button>
-                            </form>
+                <div class="card sticky-panel">
+                    <div class="card-header">
+                        <h2 class="card-title" th:text="${isEdit} ? 'Update Product' : 'Add Product'">Add Product</h2>
+                        <span th:if="${isEdit}" class="badge badge-indigo">Editing #<span th:text="${formProduct.id}">1</span></span>
+                    </div>
+                    <form th:action="@{/products}" method="post">
+                        <input type="hidden" name="id" th:value="${formProduct.id}">
+                        <div class="form-group">
+                            <label for="name">Product Name</label>
+                            <input id="name" name="name" type="text" class="form-control" th:value="${formProduct.name}" required>
                         </div>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="card">
-            <h2 th:text="${isEdit} ? 'Update Product' : 'Add Product'">Add Product</h2>
-            <form th:action="@{/products}" method="post">
-                <input type="hidden" name="id" th:value="${formProduct.id}">
-                <div class="form-group">
-                    <label for="name">Name</label>
-                    <input id="name" name="name" type="text" class="form-control" th:value="${formProduct.name}" required>
+                        <div class="form-group" th:if="${!isEdit}">
+                            <label for="quantity">Initial Stock Quantity</label>
+                            <input id="quantity" name="quantity" type="number" min="0" class="form-control" th:value="${formProduct.quantity}" required>
+                        </div>
+                        <div class="form-group" th:if="${isEdit}">
+                            <label for="addQuantity">
+                                Add / Adjust Stock (current: <strong th:text="${formProduct.quantity}">0</strong>)
+                            </label>
+                            <input id="addQuantity" name="addQuantity" type="number" class="form-control" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="price">Unit Price</label>
+                            <input id="price" name="price" type="number" min="1" class="form-control" th:value="${formProduct.price}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <input id="description" name="description" type="text" class="form-control" th:value="${formProduct.description}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="categoryId">Category</label>
+                            <select id="categoryId" name="categoryId" class="form-control" required>
+                                <option th:each="c : ${categories}"
+                                        th:value="${c.id}"
+                                        th:text="${c.name}"
+                                        th:selected="${formProduct.category != null && formProduct.category.id == c.id}">
+                                </option>
+                            </select>
+                        </div>
+                        <div class="btn-group">
+                            <button type="submit" class="btn btn-primary" th:text="${isEdit} ? 'Update Product' : 'Save Product'">Save Product</button>
+                            <a class="btn btn-secondary" th:href="@{/products}">Reset</a>
+                        </div>
+                    </form>
                 </div>
-                <div class="form-group" th:if="${!isEdit}">
-                    <label for="quantity">Quantity</label>
-                    <input id="quantity" name="quantity" type="number" min="0" class="form-control" th:value="${formProduct.quantity}" required>
-                </div>
-                <div class="form-group" th:if="${isEdit}">
-                    <label for="addQuantity">
-                        Add Stock Quantity (current stock: <strong th:text="${formProduct.quantity}">0</strong>)
-                    </label>
-                    <input id="addQuantity" name="addQuantity" type="number" class="form-control" value="0">
-                </div>
-                <div class="form-group">
-                    <label for="price">Price</label>
-                    <input id="price" name="price" type="number" min="1" class="form-control" th:value="${formProduct.price}" required>
-                </div>
-                <div class="form-group">
-                    <label for="description">Description</label>
-                    <input id="description" name="description" type="text" class="form-control" th:value="${formProduct.description}" required>
-                </div>
-                <div class="form-group">
-                    <label for="categoryId">Category</label>
-                    <select id="categoryId" name="categoryId" class="form-control" required>
-                        <option th:each="c : ${categories}"
-                                th:value="${c.id}"
-                                th:text="${c.id + ' - ' + c.name}"
-                                th:selected="${formProduct.category != null && formProduct.category.id == c.id}">
-                        </option>
-                    </select>
-                </div>
-                <div class="btn-group">
-                    <button type="submit" class="btn btn-primary" th:text="${isEdit} ? 'Update' : 'Save'">Save</button>
-                    <a class="btn btn-secondary" th:href="@{/products}">Reset</a>
-                </div>
-            </form>
-        </div>
+            </div>
+        </main>
     </div>
-</main>
+</div>
+<script th:replace="~{fragments/layout :: filterScript}"></script>
+<script>bindTableSearch("prodSearch", "prodTableBody");</script>
 </body>
 </html>

@@ -1,202 +1,179 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Order - Goods Management System</title>
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<head th:replace="~{fragments/layout :: head('Create Order')}"></head>
 <body>
-<div th:replace="~{fragments/navbar :: navbar('order-new')}"></div>
-
-<main class="container">
-    <div class="page-header">
-        <h1>Manage Orders</h1>
-        <a class="btn btn-secondary" th:href="@{/orders}">View Order History</a>
-    </div>
-
-    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
-
-    <div class="grid-2" style="margin-bottom: 1.25rem;">
-        <div class="card">
-            <h2>1. Select Customer</h2>
-            <table>
-                <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Mobile</th>
-                    <th>Email</th>
-                    <th>Select</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="c : ${customers}">
-                    <td th:text="${c.id}">1</td>
-                    <td th:text="${c.name}">Customer</td>
-                    <td th:text="${c.mobileNumber}">123</td>
-                    <td th:text="${c.email}">email</td>
-                    <td>
-                        <button type="button" class="btn btn-secondary btn-sm select-customer-btn"
-                                th:data-id="${c.id}"
-                                th:data-name="${c.name}"
-                                th:data-mobile="${c.mobileNumber}"
-                                th:data-email="${c.email}">Select</button>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div class="card">
-            <h2>Selected Customer</h2>
-            <div class="form-group">
-                <label>Name</label>
-                <input id="custName" type="text" class="form-control" readonly placeholder="Click Select on a customer">
-            </div>
-            <div class="form-group">
-                <label>Mobile Number</label>
-                <input id="custMobile" type="text" class="form-control" readonly>
-            </div>
-            <div class="form-group">
-                <label>Email</label>
-                <input id="custEmail" type="text" class="form-control" readonly>
-            </div>
-        </div>
-    </div>
-
-    <div class="grid-2">
-        <div class="card">
-            <h2>2. Select Products</h2>
-            <table>
-                <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Price</th>
-                    <th>Stock</th>
-                    <th>Category</th>
-                    <th>Add</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="p : ${products}">
-                    <td th:text="${p.id}">1</td>
-                    <td th:text="${p.name}">Product</td>
-                    <td th:text="${p.price}">100</td>
-                    <td th:text="${p.quantity}">10</td>
-                    <td th:text="${p.category.name}">Cat</td>
-                    <td>
-                        <button type="button" class="btn btn-secondary btn-sm select-product-btn"
-                                th:disabled="${p.quantity <= 0}"
-                                th:data-id="${p.id}"
-                                th:data-name="${p.name}"
-                                th:data-price="${p.price}"
-                                th:data-stock="${p.quantity}"
-                                th:data-description="${p.description}">Choose</button>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-
-            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
-                <h3>Add Selected Product to Cart</h3>
-                <div class="form-group">
-                    <label>Product Name</label>
-                    <input id="prodName" type="text" class="form-control" readonly placeholder="Choose a product from the list">
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('order-new')}"></aside>
+    <div class="main-area">
+        <div th:replace="~{fragments/layout :: mobileTopbar}"></div>
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Create Order</h1>
+                    <p class="page-subtitle">Select a customer, add products to the cart, and generate a PDF bill</p>
                 </div>
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-                    <div class="form-group">
-                        <label>Unit Price</label>
-                        <input id="prodPrice" type="text" class="form-control" readonly>
+                <a class="btn btn-secondary" th:href="@{/orders}">View Order History</a>
+            </div>
+
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <div class="grid-2">
+                <div style="display:flex;flex-direction:column;gap:1.35rem;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">1. Choose Customer</h2>
+                            <input id="orderCustSearch" type="search" class="search-input" placeholder="Search customer...">
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Mobile</th>
+                                    <th>Email</th>
+                                    <th>Select</th>
+                                </tr>
+                                </thead>
+                                <tbody id="orderCustBody">
+                                <tr th:each="c : ${customers}" class="customer-row" th:data-id="${c.id}">
+                                    <td style="font-weight:600;" th:text="${c.name}">Customer</td>
+                                    <td th:text="${c.mobileNumber}">123</td>
+                                    <td th:text="${c.email}">email</td>
+                                    <td>
+                                        <button type="button" class="btn btn-secondary btn-sm select-customer-btn"
+                                                th:data-id="${c.id}"
+                                                th:data-name="${c.name}"
+                                                th:data-mobile="${c.mobileNumber}"
+                                                th:data-email="${c.email}">Select</button>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>Available Stock</label>
-                        <input id="prodStock" type="text" class="form-control" readonly>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">2. Add Products</h2>
+                            <input id="orderProdSearch" type="search" class="search-input" placeholder="Search products...">
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Stock</th>
+                                    <th>Qty &amp; Add</th>
+                                </tr>
+                                </thead>
+                                <tbody id="orderProdBody">
+                                <tr th:each="p : ${products}">
+                                    <td>
+                                        <div style="font-weight:600;" th:text="${p.name}">Product</div>
+                                        <div class="muted" th:text="${p.description}">Desc</div>
+                                    </td>
+                                    <td><span class="badge badge-indigo" th:text="${p.category.name}">Cat</span></td>
+                                    <td class="num" th:text="${p.price}">100</td>
+                                    <td>
+                                        <span class="badge"
+                                              th:classappend="${p.quantity <= 0} ? 'badge-danger' : (${p.quantity <= 5} ? 'badge-warn' : 'badge-success')"
+                                              th:text="${p.quantity}">10</span>
+                                    </td>
+                                    <td>
+                                        <div style="display:flex;align-items:center;gap:0.4rem;">
+                                            <input type="number" min="1" th:max="${p.quantity}" value="1"
+                                                   class="form-control qty-input"
+                                                   style="width:72px;padding:0.35rem 0.5rem;"
+                                                   th:disabled="${p.quantity <= 0}">
+                                            <button type="button" class="btn btn-primary btn-sm add-product-btn"
+                                                    th:disabled="${p.quantity <= 0}"
+                                                    th:data-id="${p.id}"
+                                                    th:data-name="${p.name}"
+                                                    th:data-price="${p.price}"
+                                                    th:data-stock="${p.quantity}">+ Add</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
-                <div class="form-group">
-                    <label>Order Quantity</label>
-                    <input id="prodQty" type="number" min="1" class="form-control" placeholder="Enter quantity">
+
+                <div class="card sticky-panel">
+                    <div class="card-header">
+                        <h2 class="card-title">3. Order Summary</h2>
+                        <span id="cartCountBadge" class="badge badge-indigo">0 items</span>
+                    </div>
+
+                    <div id="customerPreview" class="customer-banner">
+                        <div>
+                            <div style="font-weight:700;font-size:0.9rem;" id="custBannerName">No customer selected</div>
+                            <div class="muted" id="custBannerMeta">Choose a customer on the left</div>
+                        </div>
+                    </div>
+
+                    <form id="orderForm" th:action="@{/orders/new}" method="post">
+                        <input type="hidden" id="customerIdInput" name="customerId">
+
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Qty</th>
+                                    <th>Sub Total</th>
+                                    <th></th>
+                                </tr>
+                                </thead>
+                                <tbody id="cartBody">
+                                <tr>
+                                    <td colspan="4" class="empty-state">Your cart is empty.</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="total-bar">
+                            <span style="font-weight:600;color:#cbd5e1;">Total Payable</span>
+                            <span class="total-bar-amount" id="totalPriceLabel">0</span>
+                        </div>
+
+                        <div id="hiddenCartInputs"></div>
+
+                        <div class="btn-group" style="margin-top:1rem;">
+                            <button type="submit" class="btn btn-emerald" style="flex:1;">
+                                Place Order &amp; Generate Bill
+                            </button>
+                            <a class="btn btn-secondary" th:href="@{/orders/new}">Reset</a>
+                        </div>
+                    </form>
                 </div>
-                <button type="button" id="addToCartBtn" class="btn btn-accent">Add To Cart</button>
             </div>
-        </div>
-
-        <div class="card">
-            <h2>3. Cart &amp; Checkout</h2>
-            <form id="orderForm" th:action="@{/orders/new}" method="post">
-                <input type="hidden" id="customerIdInput" name="customerId">
-                <table>
-                    <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Qty</th>
-                        <th>Price</th>
-                        <th>Sub Total</th>
-                        <th>Remove</th>
-                    </tr>
-                    </thead>
-                    <tbody id="cartBody">
-                    <tr id="emptyCartRow">
-                        <td colspan="5" class="muted">Cart is empty.</td>
-                    </tr>
-                    </tbody>
-                </table>
-
-                <div style="margin-top: 1rem; font-size: 1.2rem; font-weight: 700;">
-                    Total Amount: <span id="totalPriceLabel">0</span>
-                </div>
-
-                <div id="hiddenCartInputs"></div>
-
-                <div class="btn-group" style="margin-top: 1rem;">
-                    <button type="submit" class="btn btn-primary">Save Order &amp; Generate Bill</button>
-                    <a class="btn btn-secondary" th:href="@{/orders/new}">Reset</a>
-                </div>
-            </form>
-        </div>
+        </main>
     </div>
-</main>
+</div>
 
+<script th:replace="~{fragments/layout :: filterScript}"></script>
 <script>
     (function () {
-        let selectedProduct = null;
-        const cart = [];
+        bindTableSearch("orderCustSearch", "orderCustBody");
+        bindTableSearch("orderProdSearch", "orderProdBody");
 
+        const cart = [];
         const custIdInput = document.getElementById("customerIdInput");
-        const custName = document.getElementById("custName");
-        const custMobile = document.getElementById("custMobile");
-        const custEmail = document.getElementById("custEmail");
+        const custBannerName = document.getElementById("custBannerName");
+        const custBannerMeta = document.getElementById("custBannerMeta");
 
         document.querySelectorAll(".select-customer-btn").forEach(btn => {
             btn.addEventListener("click", () => {
+                document.querySelectorAll(".customer-row").forEach(r => r.classList.remove("selected-row"));
+                btn.closest("tr").classList.add("selected-row");
                 custIdInput.value = btn.dataset.id;
-                custName.value = btn.dataset.name;
-                custMobile.value = btn.dataset.mobile;
-                custEmail.value = btn.dataset.email;
-            });
-        });
-
-        const prodName = document.getElementById("prodName");
-        const prodPrice = document.getElementById("prodPrice");
-        const prodStock = document.getElementById("prodStock");
-        const prodQty = document.getElementById("prodQty");
-
-        document.querySelectorAll(".select-product-btn").forEach(btn => {
-            btn.addEventListener("click", () => {
-                selectedProduct = {
-                    id: btn.dataset.id,
-                    name: btn.dataset.name,
-                    price: parseInt(btn.dataset.price, 10),
-                    stock: parseInt(btn.dataset.stock, 10),
-                    description: btn.dataset.description
-                };
-                prodName.value = selectedProduct.name;
-                prodPrice.value = selectedProduct.price;
-                prodStock.value = selectedProduct.stock;
-                prodQty.value = 1;
-                prodQty.max = selectedProduct.stock;
+                custBannerName.textContent = btn.dataset.name;
+                custBannerMeta.textContent = btn.dataset.mobile + " • " + btn.dataset.email;
             });
         });
 
@@ -204,12 +181,14 @@
             const tbody = document.getElementById("cartBody");
             const hiddenInputs = document.getElementById("hiddenCartInputs");
             const totalLabel = document.getElementById("totalPriceLabel");
+            const countBadge = document.getElementById("cartCountBadge");
 
             tbody.innerHTML = "";
             hiddenInputs.innerHTML = "";
+            countBadge.textContent = cart.length + (cart.length === 1 ? " item" : " items");
 
             if (cart.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" class="muted">Cart is empty.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Your cart is empty.</td></tr>';
                 totalLabel.textContent = "0";
                 return;
             }
@@ -221,13 +200,15 @@
 
                 const tr = document.createElement("tr");
                 tr.innerHTML = `
-                    <td></td>
-                    <td>${item.quantity}</td>
-                    <td>${item.price}</td>
-                    <td>${subTotal}</td>
+                    <td>
+                        <div style="font-weight:600;"></div>
+                        <div class="muted">${item.price} / unit</div>
+                    </td>
+                    <td class="num">${item.quantity}</td>
+                    <td class="num">${subTotal}</td>
                     <td><button type="button" class="btn btn-danger btn-sm">Remove</button></td>
                 `;
-                tr.children[0].textContent = item.name;
+                tr.querySelector("td div").textContent = item.name;
                 tr.querySelector("button").addEventListener("click", () => {
                     cart.splice(index, 1);
                     renderCart();
@@ -250,44 +231,42 @@
             totalLabel.textContent = String(total);
         }
 
-        document.getElementById("addToCartBtn").addEventListener("click", () => {
-            if (!selectedProduct) {
-                alert("Please choose a product first.");
-                return;
-            }
-            const qty = parseInt(prodQty.value, 10);
-            if (!qty || qty <= 0) {
-                alert("Please enter a valid positive quantity.");
-                return;
-            }
-            if (qty > selectedProduct.stock) {
-                alert("Product is out of stock. Only " + selectedProduct.stock + " left.");
-                return;
-            }
-            if (cart.some(item => item.id === selectedProduct.id)) {
-                alert("Product already in cart.");
-                return;
-            }
+        document.querySelectorAll(".add-product-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const qtyInput = btn.closest("tr").querySelector(".qty-input");
+                const qty = parseInt(qtyInput.value, 10);
+                const stock = parseInt(btn.dataset.stock, 10);
+                const id = btn.dataset.id;
 
-            cart.push({
-                id: selectedProduct.id,
-                name: selectedProduct.name,
-                price: selectedProduct.price,
-                quantity: qty
+                if (!qty || qty <= 0) {
+                    alert("Please enter a valid positive quantity.");
+                    return;
+                }
+                const existing = cart.find(i => i.id === id);
+                const newTotalQty = (existing ? existing.quantity : 0) + qty;
+                if (newTotalQty > stock) {
+                    alert("Product is out of stock. Only " + stock + " left.");
+                    return;
+                }
+                if (existing) {
+                    existing.quantity = newTotalQty;
+                } else {
+                    cart.push({
+                        id: id,
+                        name: btn.dataset.name,
+                        price: parseInt(btn.dataset.price, 10),
+                        quantity: qty
+                    });
+                }
+                qtyInput.value = 1;
+                renderCart();
             });
-
-            selectedProduct = null;
-            prodName.value = "";
-            prodPrice.value = "";
-            prodStock.value = "";
-            prodQty.value = "";
-            renderCart();
         });
 
         document.getElementById("orderForm").addEventListener("submit", (e) => {
             if (!custIdInput.value) {
                 e.preventDefault();
-                alert("Please select a customer.");
+                alert("Please select a customer first.");
                 return;
             }
             if (cart.length === 0) {
