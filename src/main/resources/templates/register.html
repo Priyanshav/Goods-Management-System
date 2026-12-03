@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create Customer Account')}"></head>
+<body>
+<div class="login-layout">
+    <section class="login-hero">
+        <div class="login-brand">
+            <span class="brand-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                    <line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+            </span>
+            <span class="login-brand-name">GoodsFlow</span>
+        </div>
+
+        <div>
+            <h2>Shop Smarter with Instant Billing.</h2>
+            <p>Browse live stock across categories, build your order in seconds, and download official PDF invoices anytime.</p>
+            <div class="feature-pills">
+                <div class="feature-pill">
+                    <span class="badge badge-indigo">Catalog</span>
+                    <span>Browse products by category with live stock counts</span>
+                </div>
+                <div class="feature-pill">
+                    <span class="badge badge-success">PDF</span>
+                    <span>Instant invoice download after every checkout</span>
+                </div>
+                <div class="feature-pill">
+                    <span class="badge badge-warn">Private</span>
+                    <span>View and manage only your own order history</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-footer">
+            Goods Management System &bull; Customer Storefront
+        </div>
+    </section>
+
+    <section class="login-panel">
+        <div class="login-box">
+            <h1 class="login-heading">Create Account</h1>
+            <p class="muted login-subheading">Register as a customer to browse &amp; place orders</p>
+
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <form th:action="@{/register}" method="post">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input id="name" name="name" type="text" class="form-control" placeholder="Aarav Sharma" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="mobileNumber">Mobile Number</label>
+                    <input id="mobileNumber" name="mobileNumber" type="text" class="form-control" placeholder="9876543210" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input id="email" name="email" type="email" class="form-control" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="address">Delivery Address</label>
+                    <input id="address" name="address" type="text" class="form-control" placeholder="City, Country" required>
+                </div>
+                <div class="form-group mb-15">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" class="form-control" placeholder="Create a password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-signin">Create Customer Account</button>
+            </form>
+
+            <p class="muted auth-switch">
+                Already have an account? <a th:href="@{/login}">Sign in</a>
+            </p>
+        </div>
+    </section>
+</div>
+</body>
+</html>

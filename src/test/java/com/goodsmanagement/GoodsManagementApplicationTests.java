@@ -6,6 +6,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -199,5 +200,67 @@ class GoodsManagementApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_PNG))
                 .andExpect(content().bytes(samplePng));
+    }
+
+    @Test
+    void customerRoleCanShopCheckoutAndOnlyAccessOwnOrdersAndPdfs() throws Exception {
+        mockMvc.perform(post("/register")
+                        .param("name", "Maya Singh")
+                        .param("mobileNumber", "9911223344")
+                        .param("email", "maya@example.com")
+                        .param("address", "Delhi")
+                        .param("password", "secret123")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+
+        mockMvc.perform(get("/").with(user("maya@example.com").roles("CUSTOMER")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/products").with(user("maya@example.com").roles("CUSTOMER")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/customers").with(user("maya@example.com").roles("CUSTOMER")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/orders").with(user("maya@example.com").roles("CUSTOMER")))
+                .andExpect(status().isForbidden());
+
+        Category cat = new Category();
+        cat.setName("Gadgets");
+        cat = categoryRepository.save(cat);
+
+        Product prod = new Product();
+        prod.setName("Desk Lamp");
+        prod.setQuantity(10);
+        prod.setPrice(900);
+        prod.setDescription("LED desk lamp");
+        prod.setCategory(cat);
+        prod = productRepository.save(prod);
+
+        Customer otherCustomer = new Customer();
+        otherCustomer.setName("Other Buyer");
+        otherCustomer.setMobileNumber("9000000001");
+        otherCustomer.setEmail("other@example.com");
+        otherCustomer = customerRepository.save(otherCustomer);
+
+        OrderDetails otherOrder = orderService.placeOrder(
+                otherCustomer.getId(),
+                List.of(new CartItemRequest(prod.getId(), 1)));
+
+        mockMvc.perform(get("/shop").with(user("maya@example.com").roles("CUSTOMER")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/shop/checkout")
+                        .param("productId", String.valueOf(prod.getId()))
+                        .param("quantity", "2")
+                        .with(csrf())
+                        .with(user("maya@example.com").roles("CUSTOMER")))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/my-orders"));
+
+        mockMvc.perform(get("/my-orders").with(user("maya@example.com").roles("CUSTOMER")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/orders/" + otherOrder.getOrderId() + "/pdf")
+                        .with(user("maya@example.com").roles("CUSTOMER")))
+                .andExpect(status().isForbidden());
     }
 }

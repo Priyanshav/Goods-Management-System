@@ -14,6 +14,8 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -97,9 +99,16 @@ public class OrderController {
     }
 
     @GetMapping("/{orderId}/pdf")
-    public ResponseEntity<byte[]> downloadOrderPdf(@PathVariable String orderId) {
+    public ResponseEntity<byte[]> downloadOrderPdf(@PathVariable String orderId, Authentication authentication) {
         OrderDetails order = orderDetailsRepository.findByOrderId(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
+
+        boolean isStaff = authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_SUPERADMIN".equals(a.getAuthority()) || "ROLE_ADMIN".equals(a.getAuthority()));
+        if (!isStaff && !order.getCustomer().getEmail().equalsIgnoreCase(authentication.getName())) {
+            throw new AccessDeniedException("You can only view invoices for your own orders.");
+        }
+
         byte[] pdfBytes = pdfBillService.generateOrderBillPdf(order);
 
         HttpHeaders headers = new HttpHeaders();

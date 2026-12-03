@@ -32,40 +32,58 @@
     </a>
 
     <div class="nav-list">
-        <div class="nav-section-label">Overview</div>
-        <a class="nav-item" th:classappend="${activePage == 'dashboard'} ? ' active'" th:href="@{/}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-            Dashboard
-        </a>
+        <div sec:authorize="hasAnyRole('SUPERADMIN','ADMIN')">
+            <div class="nav-section-label">Overview</div>
+            <a class="nav-item" th:classappend="${activePage == 'dashboard'} ? ' active'" th:href="@{/}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                Dashboard
+            </a>
 
-        <div class="nav-section-label nav-section-gap">Catalog &amp; People</div>
-        <a class="nav-item" sec:authorize="hasRole('SUPERADMIN')"
-           th:classappend="${activePage == 'users'} ? ' active'" th:href="@{/users}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            Admin Users
-        </a>
-        <a class="nav-item" th:classappend="${activePage == 'categories'} ? ' active'" th:href="@{/categories}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-            Categories
-        </a>
-        <a class="nav-item" th:classappend="${activePage == 'products'} ? ' active'" th:href="@{/products}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-            Products
-        </a>
-        <a class="nav-item" th:classappend="${activePage == 'customers'} ? ' active'" th:href="@{/customers}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            Customers
-        </a>
+            <div class="nav-section-label nav-section-gap">Catalog &amp; People</div>
+            <a class="nav-item" sec:authorize="hasRole('SUPERADMIN')"
+               th:classappend="${activePage == 'users'} ? ' active'" th:href="@{/users}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Admin Users
+            </a>
+            <a class="nav-item" th:classappend="${activePage == 'categories'} ? ' active'" th:href="@{/categories}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                Categories
+            </a>
+            <a class="nav-item" th:classappend="${activePage == 'products'} ? ' active'" th:href="@{/products}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                Products
+            </a>
+            <a class="nav-item" th:classappend="${activePage == 'customers'} ? ' active'" th:href="@{/customers}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Customers
+            </a>
 
-        <div class="nav-section-label nav-section-gap">Sales &amp; Billing</div>
-        <a class="nav-item" th:classappend="${activePage == 'order-new'} ? ' active'" th:href="@{/orders/new}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-            Create Order
-        </a>
-        <a class="nav-item" th:classappend="${activePage == 'orders'} ? ' active'" th:href="@{/orders}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            View Orders
-        </a>
+            <div class="nav-section-label nav-section-gap">Sales &amp; Billing</div>
+            <a class="nav-item" th:classappend="${activePage == 'order-new'} ? ' active'" th:href="@{/orders/new}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                Create Order
+            </a>
+            <a class="nav-item" th:classappend="${activePage == 'orders'} ? ' active'" th:href="@{/orders}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                View Orders
+            </a>
+            <a class="nav-item" th:classappend="${activePage == 'shop'} ? ' active'" th:href="@{/shop}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                Storefront Preview
+            </a>
+        </div>
+
+        <div sec:authorize="hasRole('CUSTOMER')">
+            <div class="nav-section-label">Storefront</div>
+            <a class="nav-item" th:classappend="${activePage == 'shop'} ? ' active'" th:href="@{/shop}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                Shop Catalog
+            </a>
+            <a class="nav-item" th:classappend="${activePage == 'my-orders'} ? ' active'" th:href="@{/my-orders}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                My Orders &amp; Bills
+            </a>
+        </div>
     </div>
 
     <div class="sidebar-footer">

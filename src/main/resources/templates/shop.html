@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Shop Catalog')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('shop')}"></aside>
+    <div class="main-area">
+        <div th:replace="~{fragments/layout :: mobileTopbar}"></div>
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Shop Catalog</h1>
+                    <p class="page-subtitle">Browse available products, add items to your cart, and download your invoice</p>
+                </div>
+                <a class="btn btn-secondary" th:href="@{/my-orders}">My Orders</a>
+            </div>
+
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Products</h2>
+                        <input id="shopProdSearch" type="search" class="search-input" placeholder="Search products...">
+                    </div>
+
+                    <div class="filter-pills" id="shopCategoryPills">
+                        <button type="button" class="filter-pill active" data-category="all">All Categories</button>
+                        <button type="button" class="filter-pill"
+                                th:each="cat : ${categories}"
+                                th:data-category="${cat.id}">
+                            <img th:if="${cat.displayImageUrl != null}" th:src="${cat.displayImageUrl}" th:alt="${cat.name}">
+                            <span th:text="${cat.name}">Category</span>
+                        </button>
+                    </div>
+
+                    <div class="shop-grid" id="shopProductGrid">
+                        <div class="product-card"
+                             th:each="p : ${products}"
+                             th:data-category-id="${p.category.id}"
+                             th:data-search="${(p.name + ' ' + p.description + ' ' + p.category.name).toLowerCase()}">
+                            <div class="product-card-media">
+                                <img th:if="${p.displayImageUrl != null}" th:src="${p.displayImageUrl}" th:alt="${p.name}">
+                                <span th:if="${p.displayImageUrl == null}" class="product-card-placeholder"
+                                      th:text="${#strings.substring(p.name, 0, 1).toUpperCase()}">P</span>
+                            </div>
+                            <div class="product-card-body">
+                                <div class="product-card-top">
+                                    <span class="badge badge-indigo" th:text="${p.category.name}">Category</span>
+                                    <span class="badge"
+                                          th:classappend="${p.quantity <= 0} ? 'badge-danger' : (${p.quantity <= 5} ? 'badge-warn' : 'badge-success')"
+                                          th:text="${p.quantity <= 0 ? 'Out of stock' : p.quantity + ' left'}">10 left</span>
+                                </div>
+                                <h3 class="product-card-title" th:text="${p.name}">Product Name</h3>
+                                <p class="muted product-card-desc" th:text="${p.description}">Description</p>
+                                <div class="product-card-footer">
+                                    <span class="product-card-price num" th:text="${p.price}">1499</span>
+                                    <div class="qty-control">
+                                        <input type="number" min="1" th:max="${p.quantity}" value="1"
+                                               class="form-control qty-input"
+                                               th:disabled="${p.quantity <= 0}">
+                                        <button type="button" class="btn btn-primary btn-sm shop-add-btn"
+                                                th:disabled="${p.quantity <= 0}"
+                                                th:data-id="${p.id}"
+                                                th:data-name="${p.name}"
+                                                th:data-price="${p.price}"
+                                                th:data-stock="${p.quantity}">+ Add</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card sticky-panel">
+                    <div class="card-header">
+                        <h2 class="card-title">My Cart</h2>
+                        <span id="shopCartBadge" class="badge badge-indigo">0 items</span>
+                    </div>
+
+                    <div class="customer-banner" th:if="${customerAccount != null}">
+                        <div>
+                            <div class="banner-title" th:text="${customerAccount.name}">Customer</div>
+                            <div class="muted" th:text="${customerAccount.mobileNumber + ' • ' + customerAccount.email}">contact</div>
+                        </div>
+                    </div>
+
+                    <form id="shopCheckoutForm" th:action="@{/shop/checkout}" method="post">
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Qty</th>
+                                    <th>Sub Total</th>
+                                    <th></th>
+                                </tr>
+                                </thead>
+                                <tbody id="shopCartBody">
+                                <tr>
+                                    <td colspan="4" class="empty-state">Your cart is empty.</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="total-bar">
+                            <span class="total-bar-label">Total Payable</span>
+                            <span class="total-bar-amount" id="shopTotalLabel">0</span>
+                        </div>
+
+                        <div id="shopHiddenInputs"></div>
+
+                        <div class="btn-group mt-1">
+                            <button type="submit" class="btn btn-emerald btn-grow">Place Order &amp; Get PDF Bill</button>
+                            <a class="btn btn-secondary" th:href="@{/shop}">Clear</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/shop.js}" defer></script>
+</body>
+</html>

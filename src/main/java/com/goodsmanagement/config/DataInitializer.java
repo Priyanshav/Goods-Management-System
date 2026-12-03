@@ -110,6 +110,18 @@ public class DataInitializer implements CommandLineRunner {
 
         if (seedSampleData) {
             seedStarterCatalogAndCustomers();
+            if (appUserRepository.findByUserRoleOrderByIdAsc("Customer").isEmpty()
+                    && appUserRepository.findByEmailIgnoreCase("customer@example.com").isEmpty()) {
+                AppUser demoCustomer = new AppUser();
+                demoCustomer.setUserRole("Customer");
+                demoCustomer.setName("Walk-in Retail Customer");
+                demoCustomer.setMobileNumber("9876543210");
+                demoCustomer.setEmail("customer@example.com");
+                demoCustomer.setPassword(passwordEncoder.encode("customer123"));
+                demoCustomer.setAddress("India");
+                demoCustomer.setStatus("Active");
+                appUserRepository.save(demoCustomer);
+            }
         }
     }
 

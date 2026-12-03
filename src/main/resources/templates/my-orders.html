@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Orders')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('my-orders')}"></aside>
+    <div class="main-area">
+        <div th:replace="~{fragments/layout :: mobileTopbar}"></div>
+        <main class="content">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">My Orders</h1>
+                    <p class="page-subtitle" th:if="${customerAccount != null}">
+                        Order history &amp; PDF bills for <strong th:text="${customerAccount.name}">Customer</strong>
+                    </p>
+                </div>
+                <a class="btn btn-primary" th:href="@{/shop}">+ Shop Products</a>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success">
+                <span th:text="${success}">Order placed</span>
+                <a th:if="${createdOrderId != null}" class="btn btn-accent btn-sm"
+                   th:href="@{/orders/{id}/pdf(id=${createdOrderId})}" target="_blank">Open Bill PDF</a>
+            </div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Placed Orders</h2>
+                    <input id="myOrdersSearch" type="search" class="search-input"
+                           data-table-search="myOrdersBody" placeholder="Search order ID or date...">
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Date</th>
+                            <th>Total Paid</th>
+                            <th>Invoice</th>
+                        </tr>
+                        </thead>
+                        <tbody id="myOrdersBody">
+                        <tr data-empty="true" th:if="${#lists.isEmpty(orders)}">
+                            <td colspan="4" class="empty-state">You have not placed any orders yet. Visit Shop Catalog to place your first order.</td>
+                        </tr>
+                        <tr th:each="o : ${orders}">
+                            <td class="num" th:text="${o.orderId}">Bill-1</td>
+                            <td th:text="${o.orderDate}">03-12-2026</td>
+                            <td class="num" th:text="${o.totalPaid}">1000</td>
+                            <td>
+                                <a class="btn btn-accent btn-sm"
+                                   th:href="@{/orders/{id}/pdf(id=${o.orderId})}" target="_blank">Download PDF</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>
