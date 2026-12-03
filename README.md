@@ -4,9 +4,10 @@ A full-stack, deployment-ready **Java 21 + Spring Boot** inventory, customer sto
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Priyanshav/Goods-Management-System)
 
+- **Live Deployment (Render Free Tier):** https://goods-management-system.onrender.com
 - **GitHub Repository:** https://github.com/Priyanshav/Goods-Management-System
 - **Production Branch:** `main`
-- **Health Check Endpoint:** `/actuator/health`
+- **Health Check Endpoint:** https://goods-management-system.onrender.com/actuator/health
 
 ---
 
