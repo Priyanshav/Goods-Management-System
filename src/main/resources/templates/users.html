@@ -21,7 +21,8 @@
                 <div class="card">
                     <div class="card-header">
                         <h2 class="card-title">Staff Directory</h2>
-                        <input id="userSearch" type="search" class="search-input" placeholder="Search users...">
+                        <input id="userSearch" type="search" class="search-input"
+                               data-table-search="userTableBody" placeholder="Search users...">
                     </div>
                     <div class="table-wrap">
                         <table>
@@ -42,7 +43,7 @@
                             </tr>
                             <tr th:each="u : ${users}" th:classappend="${isEdit && formUser.id == u.id} ? 'selected-row'">
                                 <td class="num" th:text="${u.id}">1</td>
-                                <td style="font-weight:600;" th:text="${u.name}">Name</td>
+                                <td class="fw-semibold" th:text="${u.name}">Name</td>
                                 <td th:text="${u.mobileNumber}">123</td>
                                 <td th:text="${u.email}">email</td>
                                 <td th:text="${u.address}">addr</td>
@@ -106,7 +107,5 @@
         </main>
     </div>
 </div>
-<script th:replace="~{fragments/layout :: filterScript}"></script>
-<script>bindTableSearch("userSearch", "userTableBody");</script>
 </body>
 </html>

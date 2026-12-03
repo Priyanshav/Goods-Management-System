@@ -26,7 +26,8 @@
                 <div class="card">
                     <div class="card-header">
                         <h2 class="card-title">Orders</h2>
-                        <input id="ordersSearch" type="search" class="search-input" placeholder="Search order ID or customer...">
+                        <input id="ordersSearch" type="search" class="search-input"
+                               data-table-search="ordersTableBody" placeholder="Search order ID or customer...">
                     </div>
                     <div class="table-wrap">
                         <table>
@@ -45,7 +46,7 @@
                             </tr>
                             <tr th:each="o : ${orders}">
                                 <td class="num" th:text="${o.orderId}">Bill-1</td>
-                                <td style="font-weight:600;" th:text="${o.customer.name}">Customer</td>
+                                <td class="fw-semibold" th:text="${o.customer.name}">Customer</td>
                                 <td th:text="${o.orderDate}">01-01-2026</td>
                                 <td class="num" th:text="${o.totalPaid}">1000</td>
                                 <td>
@@ -77,7 +78,7 @@
                             <tbody>
                             <tr th:each="c : ${customers}" th:classappend="${selectedCustomerId == c.id} ? 'selected-row'">
                                 <td>
-                                    <div style="font-weight:600;" th:text="${c.name}">Customer</div>
+                                    <div class="fw-semibold" th:text="${c.name}">Customer</div>
                                     <div class="muted" th:text="${c.email}">email</div>
                                 </td>
                                 <td th:text="${c.mobileNumber}">123</td>
@@ -95,7 +96,5 @@
         </main>
     </div>
 </div>
-<script th:replace="~{fragments/layout :: filterScript}"></script>
-<script>bindTableSearch("ordersSearch", "ordersTableBody");</script>
 </body>
 </html>

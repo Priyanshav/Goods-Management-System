@@ -21,7 +21,8 @@
                 <div class="card">
                     <div class="card-header">
                         <h2 class="card-title">Category List</h2>
-                        <input id="catSearch" type="search" class="search-input" placeholder="Filter categories...">
+                        <input id="catSearch" type="search" class="search-input"
+                               data-table-search="catTableBody" placeholder="Filter categories...">
                     </div>
                     <div class="table-wrap">
                         <table>
@@ -44,15 +45,15 @@
                                              th:src="${c.displayImageUrl}" th:alt="${c.name}">
                                         <span th:if="${c.displayImageUrl == null}" class="thumb-placeholder"
                                               th:text="${#strings.substring(c.name, 0, 1).toUpperCase()}">C</span>
-                                        <span style="font-weight:600;" th:text="${c.name}">Electronics</span>
+                                        <span class="fw-semibold" th:text="${c.name}">Electronics</span>
                                     </div>
                                 </td>
                                 <td>
                                     <div class="btn-group">
                                         <a class="btn btn-secondary btn-sm" th:href="@{/categories(editId=${c.id})}">Edit</a>
-                                        <form th:action="@{/categories/{id}/delete(id=${c.id})}" method="post" style="margin:0;">
+                                        <form th:action="@{/categories/{id}/delete(id=${c.id})}" method="post" class="form-inline">
                                             <button type="submit" class="btn btn-danger btn-sm"
-                                                    onclick="return confirm('Delete this category?');">Delete</button>
+                                                    data-confirm="Delete this category?">Delete</button>
                                         </form>
                                     </div>
                                 </td>
@@ -97,7 +98,5 @@
         </main>
     </div>
 </div>
-<script th:replace="~{fragments/layout :: filterScript}"></script>
-<script>bindTableSearch("catSearch", "catTableBody");</script>
 </body>
 </html>

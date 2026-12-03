@@ -21,7 +21,8 @@
                 <div class="card">
                     <div class="card-header">
                         <h2 class="card-title">Product Catalog</h2>
-                        <input id="prodSearch" type="search" class="search-input" placeholder="Search products...">
+                        <input id="prodSearch" type="search" class="search-input"
+                               data-table-search="prodTableBody" placeholder="Search products...">
                     </div>
                     <div class="table-wrap">
                         <table>
@@ -48,7 +49,7 @@
                                         <span th:if="${p.displayImageUrl == null}" class="thumb-placeholder"
                                               th:text="${#strings.substring(p.name, 0, 1).toUpperCase()}">P</span>
                                         <div>
-                                            <div style="font-weight:600;" th:text="${p.name}">Item</div>
+                                            <div class="fw-semibold" th:text="${p.name}">Item</div>
                                             <div class="muted" th:text="${p.description}">Desc</div>
                                         </div>
                                     </div>
@@ -63,9 +64,9 @@
                                 <td>
                                     <div class="btn-group">
                                         <a class="btn btn-secondary btn-sm" th:href="@{/products(editId=${p.id})}">Edit</a>
-                                        <form th:action="@{/products/{id}/delete(id=${p.id})}" method="post" style="margin:0;">
+                                        <form th:action="@{/products/{id}/delete(id=${p.id})}" method="post" class="form-inline">
                                             <button type="submit" class="btn btn-danger btn-sm"
-                                                    onclick="return confirm('Delete this product?');">Delete</button>
+                                                    data-confirm="Delete this product?">Delete</button>
                                         </form>
                                     </div>
                                 </td>
@@ -136,7 +137,5 @@
         </main>
     </div>
 </div>
-<script th:replace="~{fragments/layout :: filterScript}"></script>
-<script>bindTableSearch("prodSearch", "prodTableBody");</script>
 </body>
 </html>

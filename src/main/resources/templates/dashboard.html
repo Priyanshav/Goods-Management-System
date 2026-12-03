@@ -92,7 +92,7 @@
                             </tr>
                             <tr th:each="o : ${recentOrders}">
                                 <td class="num" th:text="${o.orderId}">Bill-1</td>
-                                <td th:text="${o.customer.name}">Customer</td>
+                                <td class="fw-semibold" th:text="${o.customer.name}">Customer</td>
                                 <td th:text="${o.orderDate}">01-01-2026</td>
                                 <td class="num" th:text="${o.totalPaid}">1000</td>
                                 <td>
@@ -130,7 +130,7 @@
                                              th:src="${p.displayImageUrl}" th:alt="${p.name}">
                                         <span th:if="${p.displayImageUrl == null}" class="thumb-placeholder"
                                               th:text="${#strings.substring(p.name, 0, 1).toUpperCase()}">P</span>
-                                        <span style="font-weight:600;" th:text="${p.name}">Product</span>
+                                        <span class="fw-semibold" th:text="${p.name}">Product</span>
                                     </div>
                                 </td>
                                 <td><span class="badge badge-indigo" th:text="${p.category.name}">Cat</span></td>

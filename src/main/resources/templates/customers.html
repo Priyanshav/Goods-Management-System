@@ -21,7 +21,8 @@
                 <div class="card">
                     <div class="card-header">
                         <h2 class="card-title">Customer Directory</h2>
-                        <input id="custSearch" type="search" class="search-input" placeholder="Search customers...">
+                        <input id="custSearch" type="search" class="search-input"
+                               data-table-search="custTableBody" placeholder="Search customers...">
                     </div>
                     <div class="table-wrap">
                         <table>
@@ -40,7 +41,7 @@
                             </tr>
                             <tr th:each="cust : ${customers}" th:classappend="${isEdit && formCustomer.id == cust.id} ? 'selected-row'">
                                 <td class="num" th:text="${cust.id}">1</td>
-                                <td style="font-weight:600;" th:text="${cust.name}">Customer</td>
+                                <td class="fw-semibold" th:text="${cust.name}">Customer</td>
                                 <td th:text="${cust.mobileNumber}">9999999999</td>
                                 <td th:text="${cust.email}">c@example.com</td>
                                 <td>
@@ -81,7 +82,5 @@
         </main>
     </div>
 </div>
-<script th:replace="~{fragments/layout :: filterScript}"></script>
-<script>bindTableSearch("custSearch", "custTableBody");</script>
 </body>
 </html>

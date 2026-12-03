@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <radialGradient id="bgTp" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="240" rx="24" fill="url(#bgTp)"/>
+  <ellipse cx="120" cy="188" rx="68" ry="11" fill="#0f172a" opacity="0.14"/>
+  <circle cx="120" cy="118" r="62" fill="#d97706"/>
+  <circle cx="120" cy="118" r="54" fill="#fbbf24"/>
+  <circle cx="120" cy="118" r="30" fill="#78350f"/>
+  <circle cx="120" cy="118" r="22" fill="#f8fafc"/>
+  <rect x="120" y="156" width="58" height="24" rx="4" fill="#f59e0b" opacity="0.85"/>
+</svg>

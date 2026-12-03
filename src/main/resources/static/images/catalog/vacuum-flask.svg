@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <radialGradient id="bgFl" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#f0f9ff"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </radialGradient>
+    <linearGradient id="flaskBody" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="45%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" rx="24" fill="url(#bgFl)"/>
+  <ellipse cx="120" cy="198" rx="46" ry="10" fill="#0f172a" opacity="0.16"/>
+  <rect x="92" y="42" width="56" height="22" rx="6" fill="#0f172a"/>
+  <rect x="96" y="64" width="48" height="10" fill="#cbd5e1"/>
+  <rect x="84" y="74" width="72" height="118" rx="20" fill="url(#flaskBody)"/>
+  <rect x="96" y="96" width="8" height="72" rx="4" fill="#ffffff" opacity="0.3"/>
+</svg>

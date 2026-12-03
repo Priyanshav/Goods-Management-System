@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <radialGradient id="bgKB" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="240" rx="24" fill="url(#bgKB)"/>
+  <ellipse cx="120" cy="172" rx="92" ry="12" fill="#0f172a" opacity="0.16"/>
+  <rect x="26" y="78" width="188" height="84" rx="12" fill="#0f172a"/>
+  <rect x="34" y="86" width="172" height="68" rx="8" fill="#1e293b"/>
+  <g fill="#475569">
+    <rect x="40" y="92" width="16" height="14" rx="3"/><rect x="60" y="92" width="16" height="14" rx="3"/>
+    <rect x="80" y="92" width="16" height="14" rx="3"/><rect x="100" y="92" width="16" height="14" rx="3"/>
+    <rect x="120" y="92" width="16" height="14" rx="3"/><rect x="140" y="92" width="16" height="14" rx="3"/>
+    <rect x="160" y="92" width="16" height="14" rx="3"/><rect x="180" y="92" width="18" height="14" rx="3"/>
+    <rect x="40" y="112" width="22" height="14" rx="3"/><rect x="66" y="112" width="16" height="14" rx="3"/>
+    <rect x="86" y="112" width="16" height="14" rx="3"/><rect x="106" y="112" width="16" height="14" rx="3"/>
+    <rect x="126" y="112" width="16" height="14" rx="3"/><rect x="146" y="112" width="16" height="14" rx="3"/>
+    <rect x="166" y="112" width="32" height="14" rx="3"/>
+    <rect x="40" y="132" width="26" height="14" rx="3"/><rect x="70" y="132" width="84" height="14" rx="3" fill="#6366f1"/>
+    <rect x="158" y="132" width="40" height="14" rx="3"/>
+  </g>
+</svg>

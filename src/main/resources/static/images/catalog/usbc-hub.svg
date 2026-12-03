@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <defs>
+    <radialGradient id="bgHub" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="240" rx="24" fill="url(#bgHub)"/>
+  <ellipse cx="124" cy="166" rx="74" ry="11" fill="#0f172a" opacity="0.14"/>
+  <path d="M40 120c-16 0-16 38 14 38h24" fill="none" stroke="#334155" stroke-width="7" stroke-linecap="round"/>
+  <rect x="72" y="96" width="128" height="54" rx="12" fill="#475569"/>
+  <rect x="76" y="100" width="120" height="46" rx="9" fill="#64748b"/>
+  <rect x="90" y="116" width="22" height="14" rx="3" fill="#0f172a"/>
+  <rect x="120" y="116" width="22" height="14" rx="3" fill="#0f172a"/>
+  <rect x="150" y="116" width="18" height="14" rx="3" fill="#0f172a"/>
+  <circle cx="180" cy="123" r="4" fill="#38bdf8"/>
+</svg>

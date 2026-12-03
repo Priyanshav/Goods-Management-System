@@ -24,7 +24,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/css/**", "/images/**", "/favicon.ico", "/actuator/health", "/actuator/info").permitAll()
+                        .requestMatchers("/login", "/css/**", "/js/**", "/images/**", "/favicon.ico", "/actuator/health", "/actuator/info").permitAll()
                         .requestMatchers("/users/**").hasRole("SUPERADMIN")
                         .anyRequest().authenticated()
                 )
