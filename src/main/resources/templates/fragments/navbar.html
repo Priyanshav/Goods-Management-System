@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<nav th:fragment="navbar(activePage)" class="navbar">
+    <a class="navbar-brand" th:href="@{/}">Goods Management System</a>
+    <div class="navbar-links">
+        <a class="nav-link" th:classappend="${activePage == 'dashboard'} ? ' active'" th:href="@{/}">Dashboard</a>
+        <a class="nav-link" sec:authorize="hasRole('SUPERADMIN')"
+           th:classappend="${activePage == 'users'} ? ' active'" th:href="@{/users}">
+            <img th:src="@{/images/Users.png}" alt=""> Users
+        </a>
+        <a class="nav-link" th:classappend="${activePage == 'categories'} ? ' active'" th:href="@{/categories}">
+            <img th:src="@{/images/category.png}" alt=""> Categories
+        </a>
+        <a class="nav-link" th:classappend="${activePage == 'products'} ? ' active'" th:href="@{/products}">
+            <img th:src="@{/images/product.png}" alt=""> Products
+        </a>
+        <a class="nav-link" th:classappend="${activePage == 'customers'} ? ' active'" th:href="@{/customers}">
+            <img th:src="@{/images/customers.png}" alt=""> Customers
+        </a>
+        <a class="nav-link" th:classappend="${activePage == 'order-new'} ? ' active'" th:href="@{/orders/new}">
+            <img th:src="@{/images/Orders.png}" alt=""> New Order
+        </a>
+        <a class="nav-link" th:classappend="${activePage == 'orders'} ? ' active'" th:href="@{/orders}">
+            <img th:src="@{/images/View-orders.png}" alt=""> View Orders
+        </a>
+        <form th:action="@{/logout}" method="post" style="margin:0;">
+            <button type="submit" class="btn btn-accent btn-sm">
+                <img th:src="@{/images/Exit.png}" alt="" style="width:15px;height:15px;"> Logout
+            </button>
+        </form>
+    </div>
+</nav>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Goods Management System</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar('dashboard')}"></div>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1>Dashboard</h1>
+            <p class="muted" th:if="${currentUser != null}">
+                Signed in as <strong th:text="${currentUser.name}">User</strong>
+                (<span th:text="${currentUser.userRole}">Role</span>)
+            </p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/orders/new}">+ Place New Order</a>
+    </div>
+
+    <div class="grid-cards">
+        <a class="card stat-card" sec:authorize="hasRole('SUPERADMIN')" th:href="@{/users}">
+            <span class="stat-label"><img th:src="@{/images/Users.png}" alt=""> Admin Users</span>
+            <span class="stat-value" th:text="${userCount}">0</span>
+        </a>
+        <a class="card stat-card" th:href="@{/categories}">
+            <span class="stat-label"><img th:src="@{/images/category.png}" alt=""> Categories</span>
+            <span class="stat-value" th:text="${categoryCount}">0</span>
+        </a>
+        <a class="card stat-card" th:href="@{/products}">
+            <span class="stat-label"><img th:src="@{/images/product.png}" alt=""> Products</span>
+            <span class="stat-value" th:text="${productCount}">0</span>
+        </a>
+        <a class="card stat-card" th:href="@{/customers}">
+            <span class="stat-label"><img th:src="@{/images/customers.png}" alt=""> Customers</span>
+            <span class="stat-value" th:text="${customerCount}">0</span>
+        </a>
+        <a class="card stat-card" th:href="@{/orders}">
+            <span class="stat-label"><img th:src="@{/images/View-orders.png}" alt=""> Orders Placed</span>
+            <span class="stat-value" th:text="${orderCount}">0</span>
+        </a>
+    </div>
+
+    <div class="card">
+        <h2>Quick Actions</h2>
+        <div class="btn-group">
+            <a class="btn btn-accent" sec:authorize="hasRole('SUPERADMIN')" th:href="@{/users}">Manage Users</a>
+            <a class="btn btn-accent" th:href="@{/categories}">Manage Categories</a>
+            <a class="btn btn-accent" th:href="@{/products}">Manage Products</a>
+            <a class="btn btn-accent" th:href="@{/customers}">Manage Customers</a>
+            <a class="btn btn-primary" th:href="@{/orders/new}">Create Order &amp; Bill</a>
+            <a class="btn btn-secondary" th:href="@{/orders}">View Orders &amp; PDFs</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>
