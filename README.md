@@ -29,6 +29,38 @@ A full-stack, deployment-ready **Java 21 + Spring Boot** inventory, customer sto
 
 ---
 
+## Screenshots
+
+### 1. Authentication & Customer Registration
+| Sign-In Portal (`/login`) | Customer Self-Registration (`/register`) |
+| :---: | :---: |
+| ![GoodsFlow Login Page](docs/screenshots/login.png) | ![GoodsFlow Customer Register Page](docs/screenshots/register.png) |
+
+### 2. Staff & Admin Back-Office
+| Executive Dashboard (`/`) | Categories & Photo Uploads (`/categories`) |
+| :---: | :---: |
+| ![GoodsFlow Admin Dashboard](docs/screenshots/dashboard.png) | ![GoodsFlow Categories](docs/screenshots/categories.png) |
+
+| Products & Stock Management (`/products`) | Staff POS Order Builder (`/orders/new`) |
+| :---: | :---: |
+| ![GoodsFlow Products Inventory](docs/screenshots/products.png) | ![GoodsFlow Create Order POS](docs/screenshots/create-order.png) |
+
+### 3. Order Ledger & Customer Storefront (`/shop` & `/my-orders`)
+| Staff Order History & Bills (`/orders`) | Customer Storefront Catalog (`/shop`) |
+| :---: | :---: |
+| ![GoodsFlow Staff Order History](docs/screenshots/orders.png) | ![GoodsFlow Customer Shop Catalog](docs/screenshots/shop-browse.png) |
+
+| Customer Cart Checkout (`/shop`) | Customer Private Orders (`/my-orders`) |
+| :---: | :---: |
+| ![GoodsFlow Customer Cart](docs/screenshots/shop-cart.png) | ![GoodsFlow Customer My Orders](docs/screenshots/my-orders.png) |
+
+### 4. In-Memory PDF Invoice & Live Cloud Deployment
+| Generated iText PDF Invoice (`/orders/{id}/pdf`) | Render Cloud Docker Deployment |
+| :---: | :---: |
+| ![GoodsFlow PDF Invoice](docs/screenshots/pdf-bill.png) | ![GoodsFlow Render Deployment](docs/screenshots/render-deploy.png) |
+
+---
+
 ## Tech Stack & Project Structure
 
 | Layer | Technology / File |
